@@ -170,7 +170,7 @@ header{
 .report-metric{margin-top:auto;padding:12px 0 16px}.report-metric strong,.report-metric span,.standard small,.saved-card footer small{display:block}
 .report-metric strong{font-size:24px;color:#134e7d;letter-spacing:-.04em}.report-metric span{font-size:13px;color:var(--muted)}
 .saved-card footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}.saved-card footer>span{font-size:18px;color:var(--a)}
-.standard button{display:block;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}.standard button:last-child{border:0}.standard small{margin-top:3px}
+.standard{padding:22px}.standard button:first-child{padding-top:0}.standard button{display:block;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}.standard button:last-child{border:0}.standard small{margin-top:3px}
 .report-empty h3{margin-bottom:6px}@media(max-width:820px){.report-layout{grid-template-columns:1fr}}
 
 :root{--ink:#131416;--line:#dde4ec;--bg:#f4f6f9;--a:#165d97;--b:#62b5e3}
@@ -454,7 +454,7 @@ function savedCard(r,i){
 }
 function reports(){
  const templates=[[2,'Выручка компаний','Динамика за II и III кварталы'],[3,'Пени по компаниям','Уплата налогов за III квартал']];
- return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Чтобы сохранить ответ, нажмите «Сохранить как отчёт».</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside class="tile standard"><h2>Типовые отчёты</h2>'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</aside></div>';
+ return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Чтобы сохранить ответ, нажмите «Сохранить как отчёт».</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside aria-labelledby="standard-reports-heading"><div class="reports-heading"><h2 id="standard-reports-heading">Типовые отчёты</h2></div><div class="tile standard">'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</div></aside></div>';
 }
 function docs(){return `<div class="case-head"><h1>О решении</h1></div>
 <section class="tile case-intro"><h2>Выручка, поступления и налоги</h2><p>Я сопоставил выручку, поступления и уплату налогов по компаниям. В ответе можно выбрать строку графика и увидеть, какие значения вошли в расчёт.</p></section>
