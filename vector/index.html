@@ -230,6 +230,26 @@ nav [aria-current=page],.secondary[aria-pressed=true]{font-weight:550}
 .tax-swatch{flex:none;width:10px;height:10px;border-radius:3px;background:var(--a)}
 .tax-swatch.late{background:var(--b)}
 .tax-value small{min-width:5ch;text-align:right;color:var(--muted);font-size:12px}
+
+.company-selected{background:#e8f4fd}.comparison-table tr:has([aria-pressed=true]),[data-company][aria-pressed=true]{background:#e8f4fd}
+.company-panel{border:1px solid #c9e2f5;border-radius:12px;background:#f2f8fe;padding:14px 16px;margin:12px 0}
+.company-panel>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.company-panel .link{font-size:13px}
+.company-panel dl{display:flex;flex-wrap:wrap;gap:12px 26px;margin:4px 0 14px}
+.company-panel dt{font-size:13px;color:var(--muted)}.company-panel dd{margin:0;font-size:19px;font-weight:550}
+#evidence{scroll-margin-top:95px}
+.waterfall{display:grid;grid-template-columns:repeat(var(--steps),minmax(68px,1fr));min-width:calc(var(--steps)*68px);gap:4px;margin-bottom:8px}
+.waterfall-step{display:grid;grid-template-rows:180px auto auto;gap:4px;justify-items:stretch;text-align:center;padding:0 4px 7px;border-radius:8px}
+.waterfall-step:hover{background:#edf6ff}.waterfall-step strong{font-size:13px}.waterfall-plot{position:relative;background:repeating-linear-gradient(to top,#e8eef4 0 1px,transparent 1px 25%);border-bottom:1px solid #9aafc1}
+.waterfall-step:not(:last-child) .waterfall-plot::after{content:"";position:absolute;bottom:var(--step-end);left:80%;right:-30%;border-top:1px dashed #86a1b5;pointer-events:none}
+.waterfall-plot i{position:absolute;left:20%;width:60%;border-radius:3px;background:var(--a)}
+.waterfall-plot .positive{background:#368ec0}.waterfall-plot .negative{background:#a65a25}
+.icon-waterfall{background:linear-gradient(currentColor 0 0) 2px 6px/3px 8px,linear-gradient(currentColor 0 0) 7px 4px/3px 3px,linear-gradient(currentColor 0 0) 12px 4px/3px 10px;background-repeat:no-repeat}
+.relationship{margin:18px 0 8px;text-align:center}.relationship h3{display:inline-block;background:#142b40;color:white;padding:8px 14px;border-radius:8px}
+.relationship-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px;margin:auto;padding-top:24px;gap:14px;position:relative}
+.relationship-branches::before{content:'';position:absolute;left:25%;right:25%;top:12px;height:12px;border:1px solid #91b9d8;border-bottom:0;border-radius:8px 8px 0 0}
+.relationship h3{position:relative}.relationship h3::after{content:'';position:absolute;top:100%;left:50%;height:13px;border-left:1px solid #91b9d8}
+.relationship-company{padding:10px;border:1px solid #c9deed;border-radius:9px;background:#f7fbff}.relationship-company:hover{background:#edf6ff}.relationship-company strong,.relationship-company span{display:block}.relationship-company span{font-size:12px;color:var(--muted)}
+.report-preview{border-block:1px solid var(--line);padding:10px 0;font-size:12px;margin-bottom:3px}.report-preview>div{display:grid;grid-template-columns:minmax(72px,1fr) 1.15fr minmax(42px,auto);align-items:center;gap:8px}.report-preview>div+div{margin-top:5px}.report-preview strong{text-align:right}.report-preview-track{height:5px;background:#eaf1f7;border-radius:3px;overflow:hidden}.report-preview-track i{height:100%;display:block}
 </style></head><body><a class="skip-main" href="#main">К содержанию</a><header><div class="top"><span class="logo">Вектор</span><nav aria-label="Разделы"><button data-nav="home">Аналитика</button><button data-nav="reports">Отчёты</button><button data-nav="docs">О решении</button></nav><small>Антон Данилов · <time datetime="2026-12-06">06.12.2026</time> · 3 часа</small></div></header><main id="main" tabindex="-1"></main><div class="tip" id="tip" role="tooltip" hidden></div><dialog id="save"><form id="save-form"><h2>Сохранить отчёт</h2><label>Название<input name="title" autocomplete="off" maxlength="120" required></label><p class="status" role="status"></p><div class="actions"><button type="button" class="secondary" id="close-save">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
 <script>
 'use strict';
@@ -307,13 +327,14 @@ function home(){
  }).join('');
  return '<h1 class="heading">Финансовая аналитика</h1><section class="composer"><label for="query">Задайте вопрос</label><form id="ask" class="query-form"><span class="search-icon" aria-hidden="true"></span><input id="query" name="query" type="search" autocomplete="off" placeholder="Как изменилась выручка?" required><button class="primary">Спросить</button></form><p id="query-error" class="status" role="status"></p><div class="recent"><h2>Недавние вопросы</h2><div class="chips">'+historyIds.map(i=>'<button class="chip" data-query="'+i+'" title="'+esc(questions[i])+'">'+chips[i]+'</button>').join('')+'</div></div></section><div class="homegrid"><section class="tile"><h2>Показатели группы</h2><p class="muted">II–III кварталы 2026 · млн ₽</p><div class="table"><table><thead><tr><th>Показатель</th><th>II квартал</th><th>III квартал*</th></tr></thead><tbody>'+snapshots.map(([label,a,b,i])=>'<tr><th scope="row"><button data-query="'+i+'">'+label+'</button></th><td>'+(a===null?'Нет данных':fmt(a))+'</td><td><strong>'+fmt(b)+'</strong></td></tr>').join('')+'</tbody></table></div><p class="muted">* По «Агро» учтены июль и август.</p></section><section class="tile tax-summary"><h2>Уплата налогов</h2><p class="muted">III квартал · млн ₽</p><div class="track" aria-hidden="true"><i style="width:'+barWidth(paidOnTime,taxesDue)+'"></i><i style="width:'+barWidth(taxesDue-paidOnTime,taxesDue)+'"></i></div>'+taxLegend+'<button class="secondary" data-query="0">По компаниям</button></section></div>';
 }
-let selectedSources=[],points=[];
+let selectedSources=[],points=[],selectedCompany=null;
 function sourceButton(source){return ' data-source="'+(selectedSources.push(source)-1)+'" aria-pressed="false" aria-controls="evidence"'}
 function sourceMarkup(source){
  const formula=source.formula.split(' = ').map((part,i)=>i?'<b>'+esc(part)+'</b>':esc(part).replace(/[+−]?\d+(?:[\u00a0\u202f ]\d{3})*(?:,\d+)?%?/g,'<var>$&</var>')).join(' = ');
- return (formula?'<p class="formula">'+formula+'</p>':'')+'<div class="table" tabindex="0" role="region" aria-label="Исходная таблица, млн ₽"><table><caption class="muted">Исходные значения · млн ₽</caption><thead><tr><th scope="col">Компания</th>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr><th scope="row">'+names[i]+(i===5?'*':'')+'</th>'+row.map((v,c)=>'<td>'+(source.ids.includes(i)&&source.columns.includes(c)?'<mark>'+fmt(v)+'</mark>':fmt(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">* «Агро» — июль и август. «Логистик» — обновление 12 дней назад. ДЗ — дебиторская задолженность.</p>'+source.notes.map(i=>'<p><mark>'+facts[i]+'</mark></p>').join('');
+ return (formula?'<p class="formula">'+formula+'</p>':'')+'<div class="table" tabindex="0" role="region" aria-label="Исходная таблица, млн ₽"><table><caption class="muted">Исходные значения · млн ₽</caption><thead><tr><th scope="col">Компания</th>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr'+(i===selectedCompany?' class="company-selected"':'')+'><th scope="row">'+names[i]+(i===5?'*':'')+'</th>'+row.map((v,c)=>'<td>'+(source.ids.includes(i)&&source.columns.includes(c)?'<mark>'+fmt(v)+'</mark>':fmt(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">* «Агро» — июль и август. «Логистик» — обновление 12 дней назад. ДЗ — дебиторская задолженность.</p>'+source.notes.map(i=>'<p><mark>'+facts[i]+'</mark></p>').join('');
 }
-const chartViews=[['bars','Линейчатая диаграмма'],['columns','Столбчатая диаграмма'],['table','Таблица сравнения']];
+const baseChartViews=[['bars','Линейчатая диаграмма'],['columns','Столбчатая диаграмма'],['table','Таблица сравнения']];
+const chartViews=q=>q===2?[...baseChartViews,['waterfall','Вклад в изменение выручки']]:baseChartViews;
 const legacyViews={difference:'columns',pie:'bars'};
 let chartView='bars';
 function chartCompany(p){return names[p.i]+(p.i===5?'*':'')}
@@ -322,14 +343,51 @@ function comparisonTable(m){
  const headings=['Компания',...m.labels.map(name=>name+', '+m.units),lastHeaders[question]];
  const body=m.points.map((p,j)=>{
    const name=chartCompany(p);
-   const button='<button data-point="'+j+'"'+sourceButton(p.source)+' aria-label="'+esc(name+'. Открыть источник')+'">'+name+'</button>';
+   const button='<button'+companyAttributes(p,j)+' aria-label="'+esc(name+'. Подробнее')+'">'+name+'</button>';
    const cells=[p.a,p.b].map(value=>value===null?'Нет данных':fmt(value,2));
    return '<tr><th scope="row">'+button+'</th><td>'+cells[0]+'</td><td>'+cells[1]+'</td><td><strong>'+p.end+'</strong></td></tr>';
  }).join('');
  return '<div class="table comparison-table" tabindex="0" role="region" aria-label="Таблица сравнения"><table><thead><tr>'+headings.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
+function companyAttributes(p,j){
+ const attrs=sourceButton(p.source).replace('aria-pressed="false"','aria-pressed="'+(p.i===selectedCompany)+'"');
+ return ' data-point="'+j+'" data-company="'+p.i+'"'+attrs;
+}
+function waterfall(m){
+ const ordered=[...m.points].sort((a,b)=>(b.b-b.a)-(a.b-a.a));
+ const start=ordered.reduce((total,p)=>total+p.a,0);
+ const end=ordered.reduce((total,p)=>total+p.b,0);
+ let running=start;
+ const steps=ordered.map(p=>{
+   const from=running;
+   running+=p.b-p.a;
+   return {name:chartCompany(p),from,to:running,value:p.b-p.a,p};
+ });
+ const max=Math.ceil(Math.max(start,end,...steps.map(step=>step.to))/100)*100;
+ const entries=[{name:'II квартал',from:0,to:start,value:start},...steps,{name:'III квартал',from:0,to:end,value:end}];
+ const columns=entries.map(({name,from,to,value,p})=>{
+   const graph='<span class="waterfall-plot" aria-hidden="true" style="--step-end:'+barWidth(to,max)+'"><i class="'+(p?(value<0?'negative':'positive'):'total')+'" style="bottom:'+barWidth(Math.min(from,to),max)+';height:'+barWidth(Math.abs(to-from),max)+'"></i></span>';
+   const contents=graph+'<span class="column-name">'+name+'</span><strong>'+ (p?signed(value):fmt(value))+'</strong>';
+   return p?'<button class="waterfall-step"'+companyAttributes(p,m.points.indexOf(p))+' aria-label="'+esc(name+', вклад '+signed(value)+' млн ₽. Подробнее')+'">'+contents+'</button>':'<div class="waterfall-step waterfall-total">'+contents+'</div>';
+ }).join('');
+ return '<div class="legend"><span>Вклад в изменение выручки · млн ₽</span><span>Шкала от 0 до '+fmt(max)+' млн ₽</span></div><div class="columns-scroll" tabindex="0" role="region" aria-label="График вклада в изменение выручки"><div class="waterfall" style="--steps:'+entries.length+'">'+columns+'</div></div>';
+}
+function customerLinks(m){
+ const labels=['65% дебиторской задолженности','Основной заказчик · доля неизвестна'];
+ const company=m.points.map((p,j)=>'<button class="relationship-company"'+companyAttributes(p,j)+'><strong>'+chartCompany(p)+'</strong><span>'+labels[j]+'</span></button>').join('');
+ return '<section class="relationship" aria-label="Связи с покупателем"><h3>ООО «Меридиан»</h3><div class="relationship-branches">'+company+'</div></section>';
+}
+function companyPanel(p){
+ let details=p.details;
+ if(question===0||question===3){
+   const row=rows[p.i];
+   details=[['Налоги к уплате',cash(row[6])],['Уплачено в срок',cash(row[7])],['Вне срока',cash(row[6]-row[7])]];
+ }
+ return '<section class="company-panel" aria-label="Выбранная компания"><div><h3>'+chartCompany(p)+'</h3><button class="link" data-clear-company>Сбросить выбор</button></div><dl>'+details.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl><button class="secondary" data-company-evidence>К исходным данным</button></section>';
+}
 function comparisonView(m,label){
  if(chartView==='table')return comparisonTable(m);
+ if(chartView==='waterfall')return waterfall(m);
  const rowName=chartCompany;
  const max=Math.max(...m.points.map(p=>m.stack?(p.a||0)+(p.b||0):Math.max(p.a,p.b)));
  const colors=m.stack?['var(--a)','var(--b)']:['var(--b)','var(--a)'];
@@ -339,22 +397,25 @@ function comparisonView(m,label){
    return legend+'<div class="columns-scroll"><div class="columns-chart" style="--companies:'+m.points.length+'">'+m.points.map((p,j)=>{
      const values=p.a===null?'Нет данных':fmt(p.a,2)+(m.stack?' + ':' / ')+fmt(p.b,2);
      const columns=p.a===null?'<span class="muted">Нет данных</span>':'<span class="columns-pair'+(m.stack?' stacked':'')+'" aria-hidden="true"><i style="height:'+barWidth(p.a,max)+';background:'+colors[0]+'"></i><i style="height:'+barWidth(p.b,max)+';background:'+colors[1]+'"></i></span>';
-     return '<button class="column-group" data-point="'+j+'"'+sourceButton(p.source)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Открыть источник')+'"><span class="column-plot">'+columns+'</span><span class="column-name">'+rowName(p)+'</span><span class="nums">'+values+'</span></button>';
+     return '<button class="column-group"'+companyAttributes(p,j)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Подробнее')+'"><span class="column-plot">'+columns+'</span><span class="column-name">'+rowName(p)+'</span><span class="nums">'+values+'</span></button>';
    }).join('')+'</div></div>';
  }
  return legend+header+m.points.map((p,j)=>{
    const bars=p.a===null?'<span class="muted">Основной заказчик</span>':'<span class="'+(m.stack?'track':'pair')+'" aria-hidden="true"><i style="width:'+barWidth(p.a,max)+';background:'+colors[0]+'"></i><i style="width:'+barWidth(p.b,max)+';background:'+colors[1]+'"></i></span>';
    const values=p.a===null?'':fmt(p.a,2)+(m.stack?' + ':' → ')+fmt(p.b,2);
-   return '<button class="chartrow" data-point="'+j+'"'+sourceButton(p.source)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Открыть источник')+'"><span>'+rowName(p)+'</span>'+bars+'<span class="nums">'+values+'</span><b>'+p.end+'</b></button>';
+   return '<button class="chartrow"'+companyAttributes(p,j)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Подробнее')+'"><span>'+rowName(p)+'</span>'+bars+'<span class="nums">'+values+'</span><b>'+p.end+'</b></button>';
  }).join('');
 }
 function answer(){
  selectedSources=[];const m=model();points=[...m.points];
+ const selected=points.find(p=>p.i===selectedCompany);
+ if(!selected)selectedCompany=null;
+ const selectionSource=selected&&question===0?dataset([selected.i],[...selected.source.columns,6,7],fmt(rows[selected.i][6])+' − '+fmt(rows[selected.i][7])+' = '+cash(rows[selected.i][6]-rows[selected.i][7]),selected.source.notes):selected?.source;
  const label=question===1?'Δ, п. п.':question===3?'Пени':question===4?'Доля':'Разница';
  const controls=question===1||question===2?'<div role="group" aria-label="Вариант расчёта"><button class="secondary" data-basis="false" aria-pressed="'+!basis+'">'+(question===1?'Все платежи':'Все компании')+'</button> <button class="secondary" data-basis="true" aria-pressed="'+basis+'">'+(question===1?'Без отсрочки 2025':'Без «Агро»')+'</button></div>':'';
- const viewControls='<div class="view-switch" role="group" aria-label="Вид сравнения">'+chartViews.map(([id,text])=>'<button type="button" data-view="'+id+'" aria-pressed="'+(chartView===id)+'" aria-label="'+text+'" title="'+text+'"><span class="chart-icon icon-'+id+'" aria-hidden="true"></span></button>').join('')+'</div>';
+ const viewControls='<div class="view-switch" role="group" aria-label="Вид сравнения">'+chartViews(question).map(([id,text])=>'<button type="button" data-view="'+id+'" aria-pressed="'+(chartView===id)+'" aria-label="'+text+'" title="'+text+'"><span class="chart-icon icon-'+id+'" aria-hidden="true"></span></button>').join('')+'</div>';
  const notes=question!==4&&!(question===0&&trade)?'<p class="muted">'+(question===2&&basis?'':'* «Агро» — июль и август. ')+'«Логистик» — обновление 12 дней назад.</p>':'';
- return '<button class="link" data-nav="'+origin+'">← '+(origin==='reports'?'К отчётам':'К вопросам')+'</button><p class="muted">'+groupTitle()+' · '+(question===3?'III квартал 2026':question===4?'На 30 сентября 2026':'II–III кварталы 2026')+'</p><h1 class="heading" tabindex="-1">'+esc(activeReport?.name||questions[question])+'</h1><section class="tile enter"><div class="chart-title"><h2>'+m.title+'</h2>'+controls+'</div>'+viewControls+comparisonView(m,label)+notes+'<div class="insight"><strong>'+m.insight.value+'</strong><span>'+m.insight.text+'</span><button'+sourceButton(m.insight.source)+'>Смотреть расчёт</button></div><details class="source" id="evidence"><summary>Исходная таблица и расчёт</summary><div id="source-table">'+sourceMarkup(m.source)+'</div></details></section><section class="stats enter" aria-label="Ключевые показатели">'+m.stats.map(s=>'<button class="tile stat"'+sourceButton(s.source)+'><b>'+s.value+'</b><span>'+s.label+'</span></button>').join('')+'</section><div class="notes enter"><section class="tile"><h2>Вывод</h2><p>'+m.summary.replace(/[+−]?\d+(?:\s\d{3})*(?:,\d+)?(?: млн ₽|%| п\. п\.)/g,'<strong>$&</strong>')+'</p></section><section class="tile"><h2>Что проверить</h2><p>'+m.check+'</p></section></div><div class="actions"><button class="primary" data-save>'+ (activeReport?'Сохранить копию':'Сохранить как отчёт')+'</button>'+(activeReport?'<button class="secondary" data-update>Обновить</button>':'')+'</div><p id="report-status" role="status"></p>'+(question===0?'<section class="tile refine"><h2>Уточнить ответ</h2><button class="secondary" data-refine="'+!trade+'">'+(trade?'Вся группа':'Только «Вектор-Торг»')+'</button><label for="scope">Какие компании учесть?</label><form id="refine"><input id="scope" autocomplete="off" name="scope" placeholder="Например, только Вектор-Торг" required><button class="primary">Уточнить</button></form><p role="status" class="status" id="refine-error"></p></section>':'');
+ return '<button class="link" data-nav="'+origin+'">← '+(origin==='reports'?'К отчётам':'К вопросам')+'</button><p class="muted">'+groupTitle()+' · '+(question===3?'III квартал 2026':question===4?'На 30 сентября 2026':'II–III кварталы 2026')+'</p><h1 class="heading" tabindex="-1">'+esc(activeReport?.name||questions[question])+'</h1><section class="tile enter"><div class="chart-title"><h2>'+m.title+'</h2>'+controls+'</div>'+viewControls+(question===4?customerLinks(m):'')+comparisonView(m,label)+notes+(selected?companyPanel(selected):'')+'<div class="insight"><strong>'+m.insight.value+'</strong><span>'+m.insight.text+'</span><button'+sourceButton(m.insight.source)+'>Смотреть расчёт</button></div><details class="source" id="evidence"' +(selected?' open':'')+'><summary>Исходная таблица и расчёт</summary><div id="source-table">'+sourceMarkup(selectionSource||m.source)+'</div></details></section><section class="stats enter" aria-label="Ключевые показатели">'+m.stats.map(s=>'<button class="tile stat"'+sourceButton(s.source)+'><b>'+s.value+'</b><span>'+s.label+'</span></button>').join('')+'</section><div class="notes enter"><section class="tile"><h2>Вывод</h2><p>'+m.summary.replace(/[+−]?\d+(?:\s\d{3})*(?:,\d+)?(?: млн ₽|%| п\. п\.)/g,'<strong>$&</strong>')+'</p></section><section class="tile"><h2>Что проверить</h2><p>'+m.check+'</p></section></div><div class="actions"><button class="primary" data-save>'+ (activeReport?'Сохранить копию':'Сохранить как отчёт')+'</button>'+(activeReport?'<button class="secondary" data-update>Обновить</button>':'')+'</div><p id="report-status" role="status"></p>'+(question===0?'<section class="tile refine"><h2>Уточнить ответ</h2><button class="secondary" data-refine="'+!trade+'">'+(trade?'Вся группа':'Только «Вектор-Торг»')+'</button><label for="scope">Какие компании учесть?</label><form id="refine"><input id="scope" autocomplete="off" name="scope" placeholder="Например, только Вектор-Торг" required><button class="primary">Уточнить</button></form><p role="status" class="status" id="refine-error"></p></section>':'');
 }
 const reportContents=[
  'Выручка и поступления, рост долга покупателей и сумма налогов вне срока.',
@@ -367,6 +428,20 @@ function reportDate(iso){
  const date=new Date(iso);
  return Number.isNaN(date.valueOf())?'':date.toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 }
+function reportPreview(q,m){
+ const total=(key)=>m.points.reduce((value,p)=>value+p[key],0);
+ let series;
+ if(q===0)series=[['Выручка',total('a')],['Поступления',total('b')]];
+ if(q===1){
+   const lead=m.points.find(p=>p.i!==5);
+   series=[['II квартал',lead.a],['III квартал',lead.b]];
+ }
+ if(q===2)series=[['II квартал',total('a')],['III квартал',total('b')]];
+ if(q===3)series=m.points.filter(p=>rows[p.i][8]>0).map(p=>[chartCompany(p),rows[p.i][8]]);
+ if(q===4)series=[['«Меридиан»',m.points[0].a],['Другие покупатели',m.points[0].b]];
+ const max=Math.max(...series.map(([,value])=>value));
+ return '<div class="report-preview" aria-label="'+(q===4?'Дебиторская задолженность «Торга»':m.title)+'">'+series.map(([name,value],i)=>'<div><span>'+name+'</span><span class="report-preview-track" aria-hidden="true"><i style="width:'+barWidth(value,max)+';background:var(--'+(i?'a':'b')+')"></i></span><strong>'+fmt(value,2)+(q===1?'%':'')+'</strong></div>').join('')+'</div>';
+}
 function savedCard(r,i){
  const comparison=r.q===1?r.adjusted===true:r.q===2&&r.fullOnly===true;
  const m=model(r.q,r.trade===true,comparison);
@@ -375,7 +450,7 @@ function savedCard(r,i){
  const scope=r.q===0&&r.trade?'Вектор-Торг':r.q===2&&comparison?'5 компаний без «Агро»':'Группа «Вектор»';
  const created=r.createdAt&&reportDate(r.createdAt);
  const updated=r.updatedAt?reportDate(r.updatedAt):!created?r.updated:'';
- return '<article class="saved-card"><div class="report-context">'+period+' · '+scope+(r.q===1&&comparison?' · без разового платежа':'')+'</div><h3><button data-report="'+i+'">'+esc(r.name)+'</button></h3><p>'+reportContents[r.q]+'</p><div class="report-metric"><strong>'+metric.value+'</strong><span>'+metric.label+'</span></div><footer><div>'+(created?'Создан '+esc(created):'Дата создания неизвестна')+(updated?'<small>Обновлён '+esc(updated)+'</small>':'')+'</div><span aria-hidden="true">↗</span></footer></article>';
+ return '<article class="saved-card"><div class="report-context">'+period+' · '+scope+(r.q===1&&comparison?' · без разового платежа':'')+'</div><h3><button data-report="'+i+'">'+esc(r.name)+'</button></h3><p>'+reportContents[r.q]+'</p>'+reportPreview(r.q,m)+'<div class="report-metric"><strong>'+metric.value+'</strong><span>'+metric.label+'</span></div><footer><div>'+(created?'Создан '+esc(created):'Дата создания неизвестна')+(updated?'<small>Обновлён '+esc(updated)+'</small>':'')+'</div><span aria-hidden="true">↗</span></footer></article>';
 }
 function reports(){
  const templates=[[2,'Выручка компаний','Динамика за II и III кварталы'],[3,'Пени по компаниям','Уплата налогов за III квартал']];
@@ -406,7 +481,7 @@ function render(focus=true){
  if(focus){window.scrollTo(0,0);(main.querySelector('h1[tabindex]')||main).focus({preventScroll:true})}
 }
 function go(next){main.classList.remove('finishing');clearTimeout(timer);page=next;render()}
-function open(i,from='home',r=null){question=i;origin=from;trade=r?.trade===true;basis=i===1?r?.adjusted===true:r?.fullOnly===true;activeReport=r;chartView=chartViews.some(([id])=>id===r?.chartView)?r.chartView:(Object.hasOwn(legacyViews,r?.chartView)?legacyViews[r.chartView]:'bars');go('answer')}
+function open(i,from='home',r=null){selectedCompany=null;question=i;origin=from;trade=r?.trade===true;basis=i===1?r?.adjusted===true:r?.fullOnly===true;activeReport=r;chartView=chartViews(i).some(([id])=>id===r?.chartView)?r.chartView:(Object.hasOwn(legacyViews,r?.chartView)?legacyViews[r.chartView]:'bars');go('answer')}
 function think(i,text=questions[i]){
  if(page==='busy')return;
  historyIds=[i,...historyIds.filter(j=>j!==i)];
@@ -435,8 +510,27 @@ document.addEventListener('click',e=>{
  }
  if(d.basis!==undefined){basis=d.basis==='true';preserveFocus('[data-basis="'+d.basis+'"]');return}
  if(d.refine!==undefined){trade=d.refine==='true';preserveFocus('[data-refine]');return}
+ if(d.company!==undefined){
+   selectedCompany=Number(d.company);
+   preserveFocus('[data-company="'+selectedCompany+'"]');
+   return;
+ }
+ if('clearCompany' in d){
+   const previous=selectedCompany;
+   selectedCompany=null;
+   preserveFocus('[data-company="'+previous+'"]');
+   return;
+ }
+ if('companyEvidence' in d){
+   const details=document.querySelector('#evidence');
+   details.open=true;
+   details.querySelector('summary').focus({preventScroll:true});
+   details.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});
+   return;
+ }
  if(d.source!==undefined){
-   hideTip(true);main.querySelectorAll('[data-source]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+   if(selectedCompany!==null){selectedCompany=null;render(false)}
+   hideTip(true);main.querySelectorAll('[data-source]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.source===d.source)));
    const details=document.querySelector('#evidence');document.querySelector('#source-table').innerHTML=sourceMarkup(selectedSources[+d.source]);
    details.open=true;details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'});return;
  }
