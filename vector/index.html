@@ -153,7 +153,7 @@ header{
 :root{--a:#125895;--b:#68b5e3}.track i+i{background:var(--b)}
 .charthead{display:grid;grid-template-columns:95px minmax(40px,1fr) 150px 84px;gap:14px;padding:3px 4px;color:#516779;font-size:12px}.charthead span:nth-last-child(-n+2){text-align:right}
 .composer{background:#092b49;box-shadow:0 6px 22px #0e385518}
-.composer::before,.processing::before{background:conic-gradient(from var(--angle),transparent 14% 52%,#267fb4 66%,#92e8ff 78%,#36b4f8 84%,transparent 96%);animation:orbit 4.8s linear infinite;filter:drop-shadow(0 0 2px #59cbff)}
+.composer::before,.processing::before{background:conic-gradient(from var(--angle),transparent 14% 52%,#267fb4 66%,#92e8ff 78%,#36b4f8 84%,transparent 96%);animation:orbit 4.8s linear 1 forwards;filter:drop-shadow(0 0 2px #59cbff)}
 .composer::after,.processing::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 10px #41bafa40}
 .recent .chips{gap:9px}.recent .chip{padding:9px 16px;min-height:40px;border-color:#416a87;background:#153b59;color:#eaf7ff;font-weight:500;transition:background .16s,border-color .16s,transform .15s}.recent .chip:hover,.recent .chip:focus-visible{background:#214d6b;border-color:#83c9ef;transform:translateY(-1px)}
 .processing{background:#092b49;transition:opacity .18s,transform .18s}.finishing .processing{opacity:0;transform:translateY(-6px)}.case-intro p{max-width:76ch;margin-top:8px}.case-notes{grid-template-columns:1fr 1fr}.case-notes dl{margin:12px 0 0}.case-notes dt{font-weight:700;color:#16578c}.case-notes dd{margin:2px 0 12px}.case-notes summary{cursor:pointer;color:#16578c;padding:10px 0}
@@ -294,6 +294,12 @@ nav [aria-current=page],.secondary[aria-pressed=true]{font-weight:550}
 html:has(.save-dock){scroll-padding-bottom:72px}
 
 .refine{margin:0 0 16px}
+/* Keep secondary values visible in each comparison mode. */
+.column-group{grid-template-rows:220px auto auto auto;align-content:start}
+.column-detail{display:block;color:#344b62;line-height:1.35;font-size:12px}
+.column-detail b{white-space:nowrap}
+.chartrow>b{overflow-wrap:anywhere;line-height:1.28}
+@media(max-width:620px){.column-group{grid-template-rows:170px auto auto auto}}
 </style></head><body><a class="skip-main" href="#main">К содержанию</a><header><div class="top"><span class="logo">Вектор</span><nav aria-label="Разделы"><button data-nav="home">Аналитика</button><button data-nav="reports">Отчёты</button><button data-nav="docs">О решении</button></nav><small>Антон Данилов · <time datetime="2026-12-06">06.12.2026</time> · 3 часа</small></div></header><main id="main" tabindex="-1"></main><div class="tip" id="tip" role="tooltip" hidden></div><dialog id="save"><form id="save-form"><h2>Сохранить отчёт</h2><label>Название<input name="title" autocomplete="off" maxlength="120" required></label><p class="status" role="status"></p><div class="actions"><button type="button" class="secondary" id="close-save">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
 <script>
 'use strict';
@@ -314,11 +320,19 @@ let saved=(Array.isArray(storedReports)?storedReports:[]).filter(r=>r&&Number.is
 let page='home',origin='home',question=0,trade=false,basis=false,activeReport=null,timer,tipTimer,visibleTip;
 const all=rows.map((_,i)=>i),sum=(c,ids=all)=>ids.reduce((t,i)=>t+rows[i][c],0);
 
-const dataset=(ids,columns,formula='',notes=[])=>({ids,columns,formula,notes});
+const dataset=(ids,columns,formula='',notes=[],emphasis=[])=>({ids,columns,formula,notes,emphasis});
 const stat=(label,value,source)=>({label,value,source});
 const insight=(value,text,source)=>({value,text,source});
 const point=(i,a,b,end,details,source)=>({i,a,b,end,details,source});
 const pct=(part,whole,d=1)=>fmt(part/whole*100,d)+'%';
+const receivableChange=i=>rows[i][4]-rows[i][3];
+const deferredTax=38, meridianShare=.65;
+const taxRate=(tax,revenue)=>tax/revenue*100;
+const taxFormula=(i,comparison,delta=false)=>{
+ const r=rows[i], corrected=comparison&&i===0, tax=r[6]-(corrected?deferredTax:0);
+ const current=(corrected?'('+fmt(r[6])+' − '+fmt(deferredTax)+')':fmt(tax))+' / '+fmt(r[1])+' × 100';
+ return delta?'('+current+') − ('+fmt(r[5])+' / '+fmt(r[0])+' × 100) = '+signed(taxRate(tax,r[1])-taxRate(r[5],r[0]),2)+' п. п.':current+' = '+fmt(taxRate(tax,r[1]),2)+'%';
+};
 // CSS numbers always use a decimal point; display labels use Russian formatting.
 const barWidth=(value,maximum)=>maximum>0?String(100*value/maximum)+'%':'0%';
 const groupTitle=()=>trade?'Вектор-Торг':question===2&&basis?'5 компаний':'Группа «Вектор»';
@@ -326,21 +340,21 @@ function model(q=question,tradeOnly=trade,comparison=basis){
  const ids=q===0&&tradeOnly?[1]:q===2&&comparison?all.slice(0,5):all;
  if(q===0){
    const increase=sum(4,ids)-sum(3,ids),late=sum(6,ids)-sum(7,ids);
-   const part=(rows[1][4]-rows[1][3])+(rows[4][4]-rows[4][3]);
-   return {title:'Выручка и поступления',units:'млн ₽',labels:['Выручка','Поступления'],points:ids.map(i=>{const r=rows[i];return point(i,r[1],r[2],fmt(r[1]-r[2]),[['Выручка',cash(r[1])],['Поступления',cash(r[2])],['Разница',cash(r[1]-r[2])],['ДЗ',fmt(r[3])+' → '+fmt(r[4])]],dataset([i],[1,2,3,4],r[1]+' − '+r[2]+' = '+cash(r[1]-r[2])))}).sort((a,b)=>(b.a-b.b)-(a.a-a.b)),
+   const part=receivableChange(1)+receivableChange(4), gap=sum(1,ids)-sum(2,ids);
+   return {title:'Выручка и поступления',units:'млн ₽',labels:['Выручка','Поступления'],points:ids.map(i=>{const r=rows[i];return point(i,r[1],r[2],fmt(r[1]-r[2]),[['Выручка',cash(r[1])],['Поступления',cash(r[2])],['Разница',cash(r[1]-r[2])],['ДЗ',fmt(r[3])+' → '+fmt(r[4])+' млн ₽']],dataset([i],[1,2,3,4],fmt(r[1])+' − '+fmt(r[2])+' = '+cash(r[1]-r[2])))}).sort((a,b)=>(b.a-b.b)-(a.a-a.b)),
    stats:[stat('Поступило от покупателей',cash(sum(2,ids)),dataset(ids,[2])),stat('Прирост долга покупателей',cash(increase),dataset(ids,[3,4],fmt(sum(4,ids))+' − '+fmt(sum(3,ids))+' = '+cash(increase))),stat('Налоги вне срока',cash(late),dataset(ids,[6,7],fmt(sum(6,ids))+' − '+fmt(sum(7,ids))+' = '+cash(late)))],
-   insight:tradeOnly?insight(pct(late,74),'налогов «Торга» не уплачены вовремя',dataset(ids,[6,7],'(74 − 41) / 74 × 100 = '+pct(late,74))):insight(pct(part,increase),'прироста ДЗ пришлось на «Торг» и «Строй»',dataset(ids,[3,4],part+' / '+increase+' × 100 = '+pct(part,increase))),
-   summary:tradeOnly?'«Торг» получил 590 млн ₽ при выручке 825 млн ₽. ДЗ выросла на 235 млн ₽. Из 74 млн ₽ налогов 33 млн ₽ не уплачены в срок.':'Выручка выросла на 243 млн ₽. Поступления за III квартал отстали от выручки на 339 млн ₽. Налоги вне срока — 33 млн ₽ у «Торга» и 16 млн ₽ у «Строя». «Пром» перечислил все 112 млн ₽ вовремя.',
+   insight:tradeOnly?insight(pct(late,74),'налогов «Торга» не уплачены вовремя',dataset(ids,[6,7],'(74 − 41) / 74 × 100 = '+pct(late,74))):insight(pct(part,increase),'прироста ДЗ пришлось на «Торг» и «Строй»',dataset(ids,[3,4],'(('+fmt(rows[1][4])+' − '+fmt(rows[1][3])+') + ('+fmt(rows[4][4])+' − '+fmt(rows[4][3])+')) / ('+fmt(sum(4,ids))+' − '+fmt(sum(3,ids))+') × 100 = '+pct(part,increase),[],[1,4])),
+   summary:tradeOnly?'«Торг» получил 590 млн ₽ при выручке 825 млн ₽. ДЗ выросла на '+cash(increase)+'. Из 74 млн ₽ налогов 33 млн ₽ не уплачены в срок.':'По доступным данным выручка выросла на '+cash(sum(1)-sum(0))+'. Поступления за III квартал отстали от выручки на '+cash(gap)+'. Налоги вне срока — 33 млн ₽ у «Торга» и 16 млн ₽ у «Строя». «Пром» перечислил все 112 млн ₽ вовремя.',
    check:'Сверить даты поступлений, остатки денег и остальные выплаты с налоговым календарём. Квартальные суммы показывают расхождение, но не определяют остаток денег на дату уплаты.',source:dataset(ids,[0,1,2,3,4,6,7],fmt(sum(6,ids))+' − '+fmt(sum(7,ids))+' = '+cash(late),tradeOnly?[1]:[0,1])};
  }
  if(q===1){
-   const points=ids.map(i=>{const r=rows[i],net=r[6]-(comparison&&i===0?38:0),a=r[5]/r[0]*100,b=net/r[1]*100;
-   return point(i,a,b,signed(b-a,2),[['II квартал',fmt(a,2)+'%'],['III квартал',fmt(b,2)+'%'],['Изменение',signed(b-a,2)+' п. п.']],dataset([i],[0,1,5,6],(net===74&&i===0?'(112 − 38)':net)+' / '+r[1]+' × 100 = '+fmt(b,2)+'%',i===0?[0]:[]))}).sort((a,b)=>(b.b-b.a)-(a.b-a.a));
+   const points=ids.map(i=>{const r=rows[i],net=r[6]-(comparison&&i===0?deferredTax:0),a=taxRate(r[5],r[0]),b=taxRate(net,r[1]);
+   return point(i,a,b,i===5?'Неполный квартал':signed(b-a,2),[['II квартал',fmt(a,2)+'%'],['III квартал'+(i===5?' (июль и август)':''),fmt(b,2)+'%'],[i===5?'Сравнимость':'Изменение',i===5?'Не участвует в рейтинге':signed(b-a,2)+' п. п.']],dataset([i],[0,1,5,6],taxFormula(i,comparison,i!==5),i===0?[0]:[]))}).sort((a,b)=>(a.i===5)-(b.i===5)||(b.b-b.a)-(a.b-a.a));
    const lead=points.find(p=>p.i!==5);
-   return {title:'Налоговая нагрузка',units:'%',labels:['II квартал','III квартал'],points,stats:[stat('II квартал · '+names[lead.i],fmt(lead.a,2)+'%',dataset([lead.i],[0,5],rows[lead.i][5]+' / '+rows[lead.i][0]+' × 100 = '+fmt(lead.a,2)+'%')),stat('III квартал · '+names[lead.i],fmt(lead.b,2)+'%',lead.source),stat('Прирост нагрузки',signed(lead.b-lead.a,2)+' п. п.',lead.source)],
+   return {title:'Налоговая нагрузка',units:'%',labels:['II квартал','III квартал'],points,stats:[stat('II квартал · '+names[lead.i],fmt(lead.a,2)+'%',dataset([lead.i],[0,5],rows[lead.i][5]+' / '+rows[lead.i][0]+' × 100 = '+fmt(lead.a,2)+'%')),stat('III квартал · '+names[lead.i],fmt(lead.b,2)+'%',dataset([lead.i],[1,6],taxFormula(lead.i,comparison),lead.i===0?[0]:[])),stat('Прирост нагрузки',signed(lead.b-lead.a,2)+' п. п.',lead.source)],
    insight:insight('4,42 п. п.','добавил платёж по отсрочке к нагрузке «Прома» в III квартале',dataset([0],[1,6],'38 / 860 × 100 = 4,42 п. п.',[0])),
    summary:comparison?'После исключения платежа по отсрочке лидер среди компаний с полным кварталом — «Сервис» (+0,82 п. п.).':'Среди компаний с полным кварталом сильнее всего выросла нагрузка «Прома» (+4,49 п. п.). В 112 млн ₽ налогов входит 38 млн ₽ планового платежа за 2025 год.',
-   check:'Нагрузка в этом отчёте — налоги к уплате / выручка. Разницу считаем до округления. «Агро» отмечено как неполный квартал.',source:dataset(ids,[0,1,5,6],'Нагрузка = налоги к уплате / выручка × 100',[0])};
+   check:'Нагрузка в этом отчёте — налоги к уплате / выручка. Разницу считаем до округления. «Агро» показано для справки и не участвует в рейтинге: нет данных за сентябрь.',source:dataset(ids,[0,1,5,6],'Нагрузка = налоги к уплате / выручка × 100',[0])};
  }
  if(q===2){
    const a=sum(0,ids),b=sum(1,ids),d=b-a;
@@ -351,12 +365,12 @@ function model(q=question,tradeOnly=trade,comparison=basis){
    check:comparison?'В обоих кварталах взят одинаковый состав из пяти компаний.':'У «Агро» за III квартал есть только июль и август. Для сопоставления полных кварталов выберите «Без Агро».',source:dataset(ids,[0,1],fmt(b)+' − '+fmt(a)+' = '+cash(d))};
  }
  if(q===3){
-   return {title:'Уплата налогов и пени',units:'млн ₽',labels:['Уплачено в срок','Вне срока'],stack:true,points:ids.map(i=>{const r=rows[i];return point(i,r[7],r[6]-r[7],fmt(r[8]),[['К уплате',cash(r[6])],['В срок',cash(r[7])],['Пени',cash(r[8])]],dataset([i],[6,7,8],r[6]+' − '+r[7]+' = '+cash(r[6]-r[7])))}).sort((a,b)=>b.b-a.b),
+   return {title:'Уплата налогов и пени',units:'млн ₽',labels:['Уплачено в срок','Вне срока'],stack:true,points:ids.map(i=>{const r=rows[i];return point(i,r[7],r[6]-r[7],fmt(r[8]),[['К уплате',cash(r[6])],['В срок',cash(r[7])],['Вне срока',cash(r[6]-r[7])],['Пени',cash(r[8])]],dataset([i],[6,7,8],r[6]+' − '+r[7]+' = '+cash(r[6]-r[7])))}).sort((a,b)=>b.b-a.b),
    stats:[stat('Пени группы',cash(sum(8)),dataset(ids,[8],'1,9 + 0,8 = 2,7 млн ₽')),stat('Пени «Торга»',cash(1.9),dataset([1],[8])),stat('Пени «Строя»',cash(.8),dataset([4],[8]))],insight:insight('70,4%','учтённых пеней пришлось на «Торг»',dataset(ids,[8],'1,9 / 2,7 × 100 = 70,4%')),
    summary:'По доступным данным группа заплатила 2,7 млн ₽ пеней. Просрочка по налогам возникла у «Торга» и «Строя». В обеих компаниях выросла дебиторская задолженность.',
    check:'Для проверки причины и суммы пеней нужны даты уплаты по каждому налогу, расчёт пеней и даты погашения долга покупателей.',source:dataset(ids,[3,4,6,7,8],'1,9 + 0,8 = 2,7 млн ₽',[1,2])};
  }
- return {title:'Зависимость от ООО «Меридиан»',units:'млн ₽',labels:['Долг «Меридиана»','Долг других покупателей'],stack:true,points:[point(1,214.5,115.5,'65%',[['Долг покупателя','214,5 млн ₽'],['Вся ДЗ','330 млн ₽']],dataset([1],[4],'330 × 65% = 214,5 млн ₽',[1])),point(4,null,null,'Нет данных',[['Роль','Основной заказчик'],['Доля в ДЗ','Нет данных']],dataset([4],[4],'',[2]))],
+ return {title:'Зависимость от ООО «Меридиан»',units:'млн ₽',labels:['Долг «Меридиана»','Долг других покупателей'],stack:true,points:[point(1,rows[1][4]*meridianShare,rows[1][4]*(1-meridianShare),'65%',[['Долг покупателя','214,5 млн ₽'],['Вся ДЗ','330 млн ₽']],dataset([1],[4],'330 × 65% = 214,5 млн ₽',[1])),point(4,null,null,'Нет данных',[['Роль','Основной заказчик'],['Доля в ДЗ','Нет данных']],dataset([4],[4],'',[2]))],
  stats:[stat('Компании со связью','2',dataset([1,4],[],'',[1,2])),stat('Доля покупателя в ДЗ «Торга»','65%',dataset([1],[],'',[1])),stat('Долг перед «Торгом»','214,5 млн ₽',dataset([1],[4],'330 × 65% = 214,5 млн ₽',[1]))],
  insight:insight('90 дней','новая отсрочка «Меридиана» у «Торга»',dataset([1],[],'90 − 30 = 60 дней',[1])),
  summary:'ООО «Меридиан» — покупатель «Торга» и основной заказчик «Строя». Задержка его платежей может затронуть обе компании.',
@@ -375,7 +389,7 @@ let selectedSources=[],points=[],selectedCompany=null;
 function sourceButton(source){return ' data-source="'+(selectedSources.push(source)-1)+'" aria-pressed="false" aria-controls="evidence"'}
 function sourceMarkup(source){
  const formula=source.formula.split(' = ').map((part,i)=>i?'<b>'+esc(part)+'</b>':esc(part).replace(/[+−]?\d+(?:[\u00a0\u202f ]\d{3})*(?:,\d+)?%?/g,'<var>$&</var>')).join(' = ');
- return (formula?'<p class="formula">'+formula+'</p>':'')+'<div class="table" tabindex="0" role="region" aria-label="Исходная таблица, млн ₽"><table><caption class="muted">Исходные значения · млн ₽</caption><thead><tr><th scope="col">Компания</th>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr'+(i===selectedCompany?' class="company-selected"':'')+'><th scope="row">'+names[i]+(i===5?'*':'')+'</th>'+row.map((v,c)=>'<td>'+(source.ids.includes(i)&&source.columns.includes(c)?'<mark>'+fmt(v)+'</mark>':fmt(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">* «Агро» — июль и август. «Логистик» — обновление 12 дней назад. ДЗ — дебиторская задолженность.</p>'+source.notes.map(i=>'<p><mark>'+facts[i]+'</mark></p>').join('');
+ return (formula?'<p class="formula">'+formula+'</p>':'')+'<div class="table" tabindex="0" role="region" aria-label="Исходная таблица, млн ₽"><table><caption class="muted">Исходные значения · млн ₽</caption><thead><tr><th scope="col">Компания</th>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr'+(i===selectedCompany||source.emphasis.includes(i)?' class="company-selected"':'')+'><th scope="row">'+names[i]+(i===5?'*':'')+'</th>'+row.map((v,c)=>'<td>'+(source.ids.includes(i)&&source.columns.includes(c)?'<mark>'+fmt(v)+'</mark>':fmt(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">* «Агро» — июль и август. «Логистик» — обновление 12 дней назад. ДЗ — дебиторская задолженность.</p>'+source.notes.map(i=>'<p><mark>'+facts[i]+'</mark></p>').join('');
 }
 const chartViews=[['bars','Линейчатая диаграмма'],['columns','Столбчатая диаграмма'],['table','Таблица сравнения']];
 const legacyViews={difference:'columns',pie:'bars'};
@@ -405,7 +419,7 @@ function companyPanel(p){
  let details=p.details;
  if(question===0||question===3){
    const row=rows[p.i];
-   details=[['Налоги к уплате',cash(row[6])],['Уплачено в срок',cash(row[7])],['Вне срока',cash(row[6]-row[7])]];
+   details=[...p.details]; if(question===0)details.push(['Налоги к уплате',cash(row[6])],['Налоги уплачены в срок',cash(row[7])],['Налоги вне срока',cash(row[6]-row[7])]);
  }
  return '<section class="company-panel" aria-label="Выбранная компания"><div><h3>'+chartCompany(p)+'</h3><button class="link" data-clear-company>Сбросить выбор</button></div><dl>'+details.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl><button class="secondary" data-company-evidence>К исходным данным</button></section>';
 }
@@ -419,8 +433,10 @@ function comparisonView(m,label){
  if(chartView==='columns'){
    return legend+'<div class="columns-scroll"><div class="columns-chart" style="--companies:'+m.points.length+'">'+m.points.map((p,j)=>{
      const values=p.a===null?'Нет данных':fmt(p.a,2)+(m.stack?' + ':' / ')+fmt(p.b,2);
+     const last=p.a===null?'':p.end+(question===0||question===2||question===3?' млн ₽':question===1&&p.i!==5?' п. п.':'');
+     const description=last?'<small class="column-detail"><span>'+label+':</span> <b>'+last+'</b></small>':'';
      const columns=p.a===null?'<span class="muted">Нет данных</span>':'<span class="columns-pair'+(m.stack?' stacked':'')+'" aria-hidden="true"><i style="height:'+barWidth(p.a,max)+';background:'+colors[0]+'"></i><i style="height:'+barWidth(p.b,max)+';background:'+colors[1]+'"></i></span>';
-     return '<button class="column-group"'+companyAttributes(p,j)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Подробнее')+'"><span class="column-plot">'+columns+'</span><span class="column-name">'+rowName(p)+'</span><span class="nums">'+values+'</span></button>';
+     return '<button class="column-group"'+companyAttributes(p,j)+' aria-label="'+esc(rowName(p)+', '+p.details.map(([k,v])=>k+' '+v).join(', ')+'. Подробнее')+'"><span class="column-plot">'+columns+'</span><span class="column-name">'+rowName(p)+'</span><span class="nums">'+values+'</span>'+description+'</button>';
    }).join('')+'</div></div>';
  }
  return legend+header+m.points.map((p,j)=>{
@@ -435,7 +451,7 @@ function answer(){
  if(!selected)selectedCompany=null;
  const selectionSource=selected&&question===0?dataset([selected.i],[...selected.source.columns,6,7],fmt(rows[selected.i][6])+' − '+fmt(rows[selected.i][7])+' = '+cash(rows[selected.i][6]-rows[selected.i][7]),selected.source.notes):selected?.source;
  const saveLabel=activeReport?'Сохранить копию':'Сохранить как отчёт';
- const label=question===1?'Δ, п. п.':question===3?'Пени':question===4?'Доля':'Разница';
+ const label=question===1?'Δ, п. п.':question===3?'Пени':question===4?'Доля':question===2?'Прирост':'Разница';
  const controls=question===1||question===2?'<div role="group" aria-label="Вариант расчёта"><button class="secondary" data-basis="false" aria-pressed="'+!basis+'">'+(question===1?'Все платежи':'Все компании')+'</button> <button class="secondary" data-basis="true" aria-pressed="'+basis+'">'+(question===1?'Без отсрочки 2025':'Без «Агро»')+'</button></div>':'';
  const viewControls='<div class="view-switch" role="group" aria-label="Вид сравнения">'+chartViews.map(([id,text])=>'<button type="button" data-view="'+id+'" aria-pressed="'+(chartView===id)+'" aria-label="'+text+'" title="'+text+'"><span class="chart-icon icon-'+id+'" aria-hidden="true"></span></button>').join('')+'</div>';
  const notes=question!==4&&!(question===0&&trade)?'<p class="muted">'+(question===2&&basis?'':'* «Агро» — июль и август. ')+'«Логистик» — обновление 12 дней назад.</p>':'';
@@ -478,7 +494,7 @@ function savedCard(r,i){
  return '<article class="saved-card"><div class="report-context">'+period+' · '+scope+(r.q===1&&comparison?' · без разового платежа':'')+'</div><h3><button data-report="'+i+'">'+esc(r.name)+'</button></h3><p>'+reportContents[r.q]+'</p>'+reportPreview(r.q,m)+'<div class="report-metric"><strong>'+metric.value+'</strong><span>'+metric.label+'</span></div><footer><div>'+(created?'Создан '+esc(created):'Дата создания неизвестна')+(updated?'<small>Обновлён '+esc(updated)+'</small>':'')+'</div><span aria-hidden="true">↗</span></footer></article>';
 }
 function reports(){
- const templates=[[2,'Выручка компаний','Динамика за II и III кварталы'],[3,'Пени по компаниям','Уплата налогов за III квартал']];
+ const templates=[[2,'Выручка компаний','Динамика за II и III кварталы'],[3,'Пени по компаниям','Пени за III квартал и связь с просрочкой']];
  return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Чтобы сохранить ответ, нажмите «Сохранить как отчёт».</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside aria-labelledby="standard-reports-heading"><div class="reports-heading"><h2 id="standard-reports-heading">Типовые отчёты</h2></div><div class="tile standard">'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</div></aside></div>';
 }
 function docs(){return `<div class="case-head"><h1>О решении</h1></div>
@@ -627,13 +643,13 @@ function persist(next){try{localStorage.setItem('vector.cfo.reports.v1',JSON.str
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,data=new FormData(f);
  if(f.id==='save-form'){const name=String(data.get('title')).trim();if(!name){f.querySelector('.status').textContent='Введите название.';return}const r={name,createdAt:new Date().toISOString(),q:question,chartView,trade,adjusted:question===1&&basis,fullOnly:question===2&&basis,updated:stamp()};if(persist([r,...saved])){dialog.close();go('reports')}else f.querySelector('.status').textContent='Браузер заблокировал сохранение.';return}
- if(f.id==='refine'){const value=String(data.get('scope')).toLowerCase();if(/торг|вся группа|все компании/.test(value)){trade=/торг/.test(value);preserveFocus('[data-refine]')}else document.querySelector('#refine-error').textContent='Укажите «Торг» или «Вся группа».';return}
+ if(f.id==='refine'){const value=String(data.get('scope')).toLowerCase();const cleaned=value.trim().replace(/[«»".,!?]/g,'').replace(/[–—]/g,'-').replace(/\s+/g,' '); const isTrade=/^(?:только |по )?(?:вектор[ -]?)?торг(?:у)?$/.test(cleaned), isGroup=/^(?:вся группа|все компании|по всей группе|по группе)$/.test(cleaned); if(isTrade||isGroup){trade=isTrade;preserveFocus('[data-refine]')}else document.querySelector('#refine-error').textContent='Можно выбрать только «Торг» или всю группу. Введите один из этих вариантов.';return}
  const input=String(data.get('query')).trim(),v=input.toLowerCase().replace(/ё/g,'е');
  const known=questions.findIndex(q=>q.toLowerCase().replace(/ё/g,'е')===v);
  const patterns=[/не хват|нехват|кассов|в срок|ликвид/,/нагрузк/,/выручк/,/пен[ияе]/,/контрагент|меридиан|завис/];
  const order=[3,1,4,0,2];
- const i=known>=0?known:order.find(j=>patterns[j].test(v));
- if(i!==undefined)think(i,input);else document.querySelector('#query-error').textContent='Уточните вопрос или выберите один из недавних.';
+ const deferredContext=/(?:отсрочк|разов.{0,12}платеж)/.test(v); const unsupportedYear=!deferredContext&&/\b(?:19|20)\d{2}\b/.test(v)&&Array.from(v.matchAll(/\b(?:19|20)\d{2}\b/g)).some(([year])=>year!=='2026'); const i=unsupportedYear?undefined:known>=0?known:order.find(j=>patterns[j].test(v));
+ if(i!==undefined)think(i,input);else document.querySelector('#query-error').textContent='В прототипе доступны пять сценариев. Выберите один из вопросов ниже.';
 });
 document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-point]');if(el&&e.pointerType!=='touch')showTip(el)});
 document.addEventListener('pointerout',e=>{const el=e.target.closest('[data-point]');if(el&&el===visibleTip&&!el.contains(e.relatedTarget))hideTip()});
