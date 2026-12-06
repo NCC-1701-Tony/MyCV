@@ -255,6 +255,20 @@ nav [aria-current=page],.secondary[aria-pressed=true]{font-weight:550}
 .answer-conclusion h2{color:#144e7d}
 .answer-conclusion p{font-size:clamp(16px,1.4vw,18px);line-height:1.55}
 .answer-conclusion strong{color:#103b62;font-weight:650;white-space:nowrap}
+
+.case-section{margin-top:20px}.case-section>h2{margin-bottom:12px}
+.case-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;list-style:none;margin:20px 0 0}
+.case-flow li{position:relative;padding:13px 15px;border-radius:10px;background:#edf5fc;border:1px solid #d6e6f4}
+.case-flow li+li::before{content:"";position:absolute;left:-9px;top:50%;width:7px;border-top:1px solid #7daccf}
+.case-flow strong,.case-flow span{display:block}.case-flow span{font-size:13px;line-height:1.4;margin-top:3px;color:#425b72}
+.case-findings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case-findings article{display:flex;flex-direction:column;align-items:flex-start;padding:20px}
+.case-visual{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin:12px 0;padding:9px 10px;border-radius:8px;background:#eef6fd;color:#234862;font-size:13px}
+.case-visual strong{color:#154c78;font-weight:650}.case-findings p{margin:0 0 5px}
+.case-link{color:#164e80;font-size:13px;padding-left:0;text-align:left}.case-link:hover{text-decoration:underline;text-underline-offset:3px}
+.case-findings .case-link{margin-top:auto}.case-dev summary{cursor:pointer;font-weight:600}
+@media(max-width:850px){.case-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.case-flow li:nth-child(3)::before{content:none}.case-findings{grid-template-columns:1fr}}
+@media(max-width:470px){.case-flow{grid-template-columns:1fr}.case-flow li+li::before{content:none}}
 </style></head><body><a class="skip-main" href="#main">К содержанию</a><header><div class="top"><span class="logo">Вектор</span><nav aria-label="Разделы"><button data-nav="home">Аналитика</button><button data-nav="reports">Отчёты</button><button data-nav="docs">О решении</button></nav><small>Антон Данилов · <time datetime="2026-12-06">06.12.2026</time> · 3 часа</small></div></header><main id="main" tabindex="-1"></main><div class="tip" id="tip" role="tooltip" hidden></div><dialog id="save"><form id="save-form"><h2>Сохранить отчёт</h2><label>Название<input name="title" autocomplete="off" maxlength="120" required></label><p class="status" role="status"></p><div class="actions"><button type="button" class="secondary" id="close-save">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
 <script>
 'use strict';
@@ -420,7 +434,7 @@ function answer(){
  const controls=question===1||question===2?'<div role="group" aria-label="Вариант расчёта"><button class="secondary" data-basis="false" aria-pressed="'+!basis+'">'+(question===1?'Все платежи':'Все компании')+'</button> <button class="secondary" data-basis="true" aria-pressed="'+basis+'">'+(question===1?'Без отсрочки 2025':'Без «Агро»')+'</button></div>':'';
  const viewControls='<div class="view-switch" role="group" aria-label="Вид сравнения">'+chartViews(question).map(([id,text])=>'<button type="button" data-view="'+id+'" aria-pressed="'+(chartView===id)+'" aria-label="'+text+'" title="'+text+'"><span class="chart-icon icon-'+id+'" aria-hidden="true"></span></button>').join('')+'</div>';
  const notes=question!==4&&!(question===0&&trade)?'<p class="muted">'+(question===2&&basis?'':'* «Агро» — июль и август. ')+'«Логистик» — обновление 12 дней назад.</p>':'';
- return '<button class="link" data-nav="'+origin+'">← '+(origin==='reports'?'К отчётам':'К вопросам')+'</button><p class="muted">'+groupTitle()+' · '+(question===3?'III квартал 2026':question===4?'На 30 сентября 2026':'II–III кварталы 2026')+'</p><h1 class="heading" tabindex="-1">'+esc(activeReport?.name||questions[question])+'</h1><section class="tile enter"><div class="chart-title"><h2>'+m.title+'</h2>'+controls+'</div>'+viewControls+(question===4?customerLinks(m):'')+comparisonView(m,label)+notes+(selected?companyPanel(selected):'')+'<div class="insight"><strong>'+m.insight.value+'</strong><span>'+m.insight.text+'</span><button'+sourceButton(m.insight.source)+'>Смотреть расчёт</button></div><details class="source" id="evidence"' +(selected?' open':'')+'><summary>Исходная таблица и расчёт</summary><div id="source-table">'+sourceMarkup(selectionSource||m.source)+'</div></details></section><section class="stats enter" aria-label="Ключевые показатели">'+m.stats.map(s=>'<button class="tile stat"'+sourceButton(s.source)+'><b>'+s.value+'</b><span>'+s.label+'</span></button>').join('')+'</section><div class="notes enter"><section class="tile answer-conclusion"><h2>Вывод</h2><p>'+m.summary.replace(/[+−]?\d+(?:\s\d{3})*(?:,\d+)?(?: млн ₽|%| п\. п\.)/g,'<strong>$&</strong>')+'</p></section><section class="tile"><h2>Что проверить</h2><p>'+m.check+'</p></section></div><div class="actions"><button class="primary" data-save>'+ (activeReport?'Сохранить копию':'Сохранить как отчёт')+'</button>'+(activeReport?'<button class="secondary" data-update>Обновить</button>':'')+'</div><p id="report-status" role="status"></p>'+(question===0?'<section class="tile refine"><h2>Уточнить ответ</h2><button class="secondary" data-refine="'+!trade+'">'+(trade?'Вся группа':'Только «Вектор-Торг»')+'</button><label for="scope">Какие компании учесть?</label><form id="refine"><input id="scope" autocomplete="off" name="scope" placeholder="Например, только Вектор-Торг" required><button class="primary">Уточнить</button></form><p role="status" class="status" id="refine-error"></p></section>':'');
+ return '<button class="link" data-nav="'+origin+'">← '+(origin==='reports'?'К отчётам':origin==='docs'?'К решению':'К вопросам')+'</button><p class="muted">'+groupTitle()+' · '+(question===3?'III квартал 2026':question===4?'На 30 сентября 2026':'II–III кварталы 2026')+'</p><h1 class="heading" tabindex="-1">'+esc(activeReport?.name||questions[question])+'</h1><section class="tile enter"><div class="chart-title"><h2>'+m.title+'</h2>'+controls+'</div>'+viewControls+(question===4?customerLinks(m):'')+comparisonView(m,label)+notes+(selected?companyPanel(selected):'')+'<div class="insight"><strong>'+m.insight.value+'</strong><span>'+m.insight.text+'</span><button'+sourceButton(m.insight.source)+'>Смотреть расчёт</button></div><details class="source" id="evidence"' +(selected?' open':'')+'><summary>Исходная таблица и расчёт</summary><div id="source-table">'+sourceMarkup(selectionSource||m.source)+'</div></details></section><section class="stats enter" aria-label="Ключевые показатели">'+m.stats.map(s=>'<button class="tile stat"'+sourceButton(s.source)+'><b>'+s.value+'</b><span>'+s.label+'</span></button>').join('')+'</section><div class="notes enter"><section class="tile answer-conclusion"><h2>Вывод</h2><p>'+m.summary.replace(/[+−]?\d+(?:\s\d{3})*(?:,\d+)?(?: млн ₽|%| п\. п\.)/g,'<strong>$&</strong>')+'</p></section><section class="tile"><h2>Что проверить</h2><p>'+m.check+'</p></section></div><div class="actions"><button class="primary" data-save>'+ (activeReport?'Сохранить копию':'Сохранить как отчёт')+'</button>'+(activeReport?'<button class="secondary" data-update>Обновить</button>':'')+'</div><p id="report-status" role="status"></p>'+(question===0?'<section class="tile refine"><h2>Уточнить ответ</h2><button class="secondary" data-refine="'+!trade+'">'+(trade?'Вся группа':'Только «Вектор-Торг»')+'</button><label for="scope">Какие компании учесть?</label><form id="refine"><input id="scope" autocomplete="off" name="scope" placeholder="Например, только Вектор-Торг" required><button class="primary">Уточнить</button></form><p role="status" class="status" id="refine-error"></p></section>':'');
 }
 const reportContents=[
  'Выручка и поступления, рост долга покупателей и сумма налогов вне срока.',
@@ -462,11 +476,55 @@ function reports(){
  return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Чтобы сохранить ответ, нажмите «Сохранить как отчёт».</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside aria-labelledby="standard-reports-heading"><div class="reports-heading"><h2 id="standard-reports-heading">Типовые отчёты</h2></div><div class="tile standard">'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</div></aside></div>';
 }
 function docs(){return `<div class="case-head"><h1>О решении</h1></div>
-<section class="tile case-intro"><h2>Выручка, поступления и налоги</h2><p>Я сопоставил выручку, поступления и уплату налогов по компаниям. В ответе можно выбрать строку графика и увидеть, какие значения вошли в расчёт.</p></section>
-<div class="notes case-notes"><section class="tile"><h2>Что повлияло на сравнение</h2><dl><dt>33 млн ₽ вне срока у «Торга»</dt><dd>Из 74 млн ₽ налогов вовремя уплачен 41 млн ₽. Чтобы установить причину, нужны остатки денег на дату платежа.</dd><dt>38 млн ₽ в налогах «Прома»</dt><dd>Плановое погашение старой отсрочки меняет рейтинг нагрузки. Поэтому у сравнения есть переключатель «Без отсрочки 2025».</dd><dt>У «Агро» нет данных за сентябрь</dt><dd>У пяти компаний с полными данными за оба квартала выручка выросла на 13,5%.</dd></dl></section>
-<section class="tile"><h2>Как читать сравнение</h2><p>В графиках синий и голубой различают ряды данных. Общая шкала позволяет сравнить компании, а в таблице видна точная разница.</p><p><strong>Почему отказался от двух вариантов.</strong> Чат с текстовым ответом затрудняет сравнение шести компаний. Дашборд с постоянными графиками вынуждает директора самому подбирать показатели под вопрос. Типовые отчёты оставил для регулярной работы.</p></section></div>
-<div class="notes case-notes"><section class="tile"><h2>Что проверить перед ограничением отгрузок</h2><p>«Меридиан» связан с двумя компаниями. Для ограничения отгрузок нужны фактическая просрочка, график оплат и условия обоих договоров.<br>В блоке «Что проверить» я показываю, какие данные запросить.<br>По этим данным директор сможет оценить лимит и влияние на выручку.</p></section>
-<section class="tile"><h2>Как проверить прототип</h2><p>Все пять вопросов открываются офлайн. Уточнение «Только Торг» меняет сумму налогов вне срока с 49 до 33 млн ₽. Сохранённый отчёт должен восстановить тот же охват после перезагрузки.</p><details><summary>Правила для разработки</summary><p>Фильтр применяется до суммирования, округление — при выводе. Пропуски и давность источника отмечаются рядом с графиком. Строка, показатель и наблюдение открывают соответствующие ячейки. При неизвестном вопросе сохраняется ввод, при ошибке записи отчёта появляется сообщение.</p></details></section></div>`}
+<div class="case-body">
+<section class="tile case-intro">
+  <h2>Как ответить директору и показать расчёт</h2>
+  <p>Я разобрал пять вопросов из ТЗ и сверил их с таблицей по шести компаниям. Для каждого вопроса определил, что можно посчитать, каких данных не хватает и что директору нужно увидеть перед решением.</p>
+  <ol class="case-flow" aria-label="Сценарий работы">
+    <li><strong>Задать вопрос</strong><span>Своя формулировка или недавний запрос</span></li>
+    <li><strong>Сравнить компании</strong><span>График, ключевая цифра и вывод</span></li>
+    <li><strong>Проверить расчёт</strong><span>Выбранная строка ведёт к исходным ячейкам</span></li>
+    <li><strong>Сохранить ответ</strong><span>Отчёт запоминает охват и вид графика</span></li>
+  </ol>
+</section>
+<section class="case-section" aria-labelledby="case-research">
+  <h2 id="case-research">Что обнаружилось в данных</h2>
+  <div class="case-findings">
+    <article class="tile">
+      <h3>У «Торга» 33 млн ₽ вне срока</h3>
+      <div class="case-visual"><span>74 к уплате</span><span>−</span><span>41 в срок</span><strong>= 33</strong></div>
+      <p>Выручка, поступления и уплата налогов отвечают на разные вопросы. Поэтому я показываю их отдельно. Для вывода о кассовом разрыве нужно сверить остатки денег на дату уплаты.</p>
+      <button class="link case-link" data-case="0">Открыть ответ о налогах <span aria-hidden="true">→</span></button>
+    </article>
+    <article class="tile">
+      <h3>У «Прома» в налогах есть разовый платёж</h3>
+      <div class="case-visual"><span>112 начислено</span><span>−</span><span>38 по отсрочке</span><strong>= 74</strong></div>
+      <p>После исключения платежа лидер по росту нагрузки меняется с «Прома» на «Сервис». Я добавил переключатель, чтобы оба расчёта можно было сравнить в одном отчёте.</p>
+      <button class="link case-link" data-case="1">Открыть сравнение нагрузки <span aria-hidden="true">→</span></button>
+    </article>
+    <article class="tile">
+      <h3>У «Агро» отсутствует сентябрь</h3>
+      <div class="case-visual"><span>Все компании <b>+10,6%</b></span><strong>Без «Агро» +13,5%</strong></div>
+      <p>Сравнение шести компаний показывает итог по доступным данным. Для сопоставления полных кварталов можно исключить «Агро» из обоих периодов.</p>
+      <button class="link case-link" data-case="2">Открыть сравнение выручки <span aria-hidden="true">→</span></button>
+    </article>
+  </div>
+</section>
+<section class="tile case-section">
+  <h2>Почему отчёт собирается по вопросу</h2>
+  <div class="case-options">
+    <div><h3>Чат с текстовым ответом</h3><p>Чтобы сравнить шесть компаний, директору пришлось бы держать в памяти несколько пар чисел и отдельно искать исходные значения.</p></div>
+    <div><h3>Дашборд с постоянными графиками</h3><p>Подходит для регулярного просмотра. Для разового вопроса директору пришлось бы самому выбирать показатели и фильтры.</p></div>
+    <div><h3>Отчёт по вопросу</h3><p>Выбрал этот вариант. Вопрос определяет состав отчёта, а график и источник открываются в одном ответе. Типовые отчёты доступны в отдельной вкладке.</p></div>
+  </div>
+</section>
+<div class="notes case-notes">
+ <section class="tile"><h2>Что проверить перед ограничением отгрузок</h2><p>У «Торга» на «Меридиан» приходится 65% дебиторской задолженности. Для «Строя» известна роль заказчика.<br>Перед решением я бы запросил реестр просрочки, график оплат и условия обоих договоров.<br>По этим данным директор сможет оценить лимит отгрузок и влияние на выручку.</p><button class="link case-link" data-case="4">Открыть схему связей <span aria-hidden="true">→</span></button></section>
+ <section class="tile"><h2>Как проверял прототип</h2><p>Сверил расчёты для пяти вопросов с исходной таблицей. Проверил переход к источнику, пересчёт при смене охвата и повторное открытие сохранённого отчёта.</p><p><strong>Следующий шаг.</strong> Дать директору три задачи без подсказки: найти сумму просрочки, проверить расчёт по «Торгу» и сохранить уточнённый отчёт. Отдельно проверить, замечает ли он неполный квартал «Агро».</p></section>
+</div>
+<details class="tile case-section case-dev"><summary>Описание для разработки</summary><p><strong>Экраны.</strong> Главная, подготовка ответа, шаблон результата, отчёты и «О решении». Сохранение открывается в диалоге.</p><p><strong>Данные и состояния.</strong> Применять фильтры до агрегации и округлять при отображении. Помечать неполный квартал, давность источника и разовый платёж. При неизвестном вопросе сохранять ввод. При ошибке записи отчёта показывать сообщение.</p><p><strong>Приёмка.</strong> Все пять вопросов работают офлайн. Для группы 49 млн ₽ вне срока, для «Торга» 33 млн ₽. Исходная таблица выделяет значения выбранного расчёта. Отчёт восстанавливает параметры после перезагрузки.</p></details>
+</div>
+`}
 function hideTip(immediate=false){visibleTip=null;clearTimeout(tipTimer);tip.classList.remove('on');if(immediate||reduced())tip.hidden=true;else tipTimer=setTimeout(()=>tip.hidden=true,150)}
 function showTip(el){
  if(visibleTip===el)return;
@@ -506,6 +564,7 @@ document.addEventListener('click',e=>{
  const d=b.dataset;
  if(d.nav){go(d.nav);return}
  if(d.query!==undefined){think(+d.query);return}
+ if(d.case!==undefined){open(Number(d.case),'docs');return}
  if(d.typical!==undefined){open(+d.typical,'reports');return}
  if(d.report!==undefined){const r=saved[+d.report];if(r)open(r.q,'reports',r);return}
  if(d.view!==undefined){
