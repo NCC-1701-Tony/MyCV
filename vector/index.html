@@ -300,6 +300,31 @@ html:has(.save-dock){scroll-padding-bottom:72px}
 .column-detail b{white-space:nowrap}
 .chartrow>b{overflow-wrap:anywhere;line-height:1.28}
 @media(max-width:620px){.column-group{grid-template-rows:170px auto auto auto}}
+/* Targeted craft polish: preserve hierarchy, keep motion purposeful and controls reachable. */
+:root{--surface-edge:#dbe5ed;--control-focus:#145b9d;--quiet-copy:#425870}
+.tile,.saved-card{border-color:var(--surface-edge)}
+.report-card,.saved-card,.chart-title>*{min-width:0}
+.chart-title{gap:12px}
+.chart-title>[role=group]{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chart-title>[role=group]>.secondary{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.nums,.report-preview strong,.column-detail b,.tax-value,.stat b,.insight strong{font-variant-numeric:tabular-nums}
+.chart-title h2,.reports-heading h2{line-height:1.2}
+.recent h2{color:#d9e7f2}
+.report-context,.column-detail{color:var(--quiet-copy)}
+.recent .chip,.view-switch button{min-height:44px}
+main :is(button,input,summary, a):focus-visible{outline:2px solid var(--control-focus);outline-offset:3px}
+main .composer :is(button,input):focus-visible,.processing button:focus-visible{outline-color:#a6ddff}
+main .composer input:focus-visible{outline-color:var(--control-focus);outline-offset:-3px}
+html{scroll-padding-top:100px}
+.save-dock{bottom:max(18px,env(safe-area-inset-bottom))}
+@media(max-width:620px){
+  .top{column-gap:12px;row-gap:2px;padding-block:8px}
+  .top nav{order:3;flex:0 0 100%;min-width:0;display:flex;flex-wrap:wrap;gap:2px}
+  .top nav button{min-height:44px;padding-inline:9px}
+  .top small{margin-left:auto;text-align:right;font-size:11px}
+  html{scroll-padding-top:126px}
+  .relationship-branches{gap:8px}
+}
 </style></head><body><a class="skip-main" href="#main">К содержанию</a><header><div class="top"><span class="logo">Вектор</span><nav aria-label="Разделы"><button data-nav="home">Аналитика</button><button data-nav="reports">Отчёты</button><button data-nav="docs">О решении</button></nav><small>Антон Данилов · <time datetime="2026-12-06">06.12.2026</time> · 3 часа</small></div></header><main id="main" tabindex="-1"></main><div class="tip" id="tip" role="tooltip" hidden></div><dialog id="save"><form id="save-form"><h2>Сохранить отчёт</h2><label>Название<input name="title" autocomplete="off" maxlength="120" required></label><p class="status" role="status"></p><div class="actions"><button type="button" class="secondary" id="close-save">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
 <script>
 'use strict';
@@ -315,7 +340,10 @@ const main=document.querySelector('main'), dialog=document.querySelector('dialog
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const storedHistory=read('vector.recent',[]),storedReports=read('vector.cfo.reports.v1',[]);
-let historyIds=[...new Set([...(Array.isArray(storedHistory)?storedHistory.filter(i=>Number.isInteger(i)&&i>=0&&i<5):[]),0,1,2,3,4])];
+let historyIds=[...new Set(Array.isArray(storedHistory)?storedHistory.filter(i=>Number.isInteger(i)&&i>=0&&i<5):[])];
+const questionChoices=()=>[...historyIds,...[0,1,2,3,4].filter(i=>!historyIds.includes(i))];
+const questionListTitle=()=>historyIds.length===0?'Попробуйте спросить':historyIds.length===5?'Недавние вопросы':'Недавние вопросы и примеры';
+let pendingQuery='';
 let saved=(Array.isArray(storedReports)?storedReports:[]).filter(r=>r&&Number.isInteger(r.q)&&r.q>=0&&r.q<5&&typeof r.name==='string');
 let page='home',origin='home',question=0,trade=false,basis=false,activeReport=null,timer,tipTimer,visibleTip;
 const all=rows.map((_,i)=>i),sum=(c,ids=all)=>ids.reduce((t,i)=>t+rows[i][c],0);
@@ -383,7 +411,7 @@ function home(){
    const share=pct(amount,taxesDue);
    return '<div class="total-home"><span class="tax-label"><i class="tax-swatch '+kind+'" aria-hidden="true"></i>'+label+'</span><span class="tax-value"><b>'+fmt(amount)+'</b><small>'+share+'</small></span></div>';
  }).join('');
- return '<h1 class="heading">Финансовая аналитика</h1><section class="composer"><label for="query">Задайте вопрос</label><form id="ask" class="query-form"><span class="search-icon" aria-hidden="true"></span><input id="query" name="query" type="search" autocomplete="off" placeholder="Как изменилась выручка?" required><button class="primary">Спросить</button></form><p id="query-error" class="status" role="status"></p><div class="recent"><h2>Недавние вопросы</h2><div class="chips">'+historyIds.map(i=>'<button class="chip" data-query="'+i+'" title="'+esc(questions[i])+'">'+chips[i]+'</button>').join('')+'</div></div></section><div class="homegrid"><section class="tile"><h2>Показатели группы</h2><p class="muted">II–III кварталы 2026 · млн ₽</p><div class="table"><table><thead><tr><th>Показатель</th><th>II квартал</th><th>III квартал*</th></tr></thead><tbody>'+snapshots.map(([label,a,b,i])=>'<tr><th scope="row"><button data-query="'+i+'">'+label+'</button></th><td>'+(a===null?'Нет данных':fmt(a))+'</td><td><strong>'+fmt(b)+'</strong></td></tr>').join('')+'</tbody></table></div><p class="muted">* По «Агро» учтены июль и август.</p></section><section class="tile tax-summary"><h2>Уплата налогов</h2><p class="muted">III квартал · млн ₽</p><div class="track" aria-hidden="true"><i style="width:'+barWidth(paidOnTime,taxesDue)+'"></i><i style="width:'+barWidth(taxesDue-paidOnTime,taxesDue)+'"></i></div>'+taxLegend+'<button class="secondary" data-query="0">По компаниям</button></section></div>';
+ return '<h1 class="heading">Финансовая аналитика</h1><section class="composer"><label for="query">Задайте вопрос</label><form id="ask" class="query-form"><span class="search-icon" aria-hidden="true"></span><input id="query" name="query" type="search" autocomplete="off" placeholder="Например, как изменилась выручка?" required><button class="primary">Спросить</button></form><p id="query-error" class="status" role="status"></p><div class="recent"><h2>'+questionListTitle()+'</h2><div class="chips">'+questionChoices().map(i=>'<button class="chip" data-query="'+i+'" title="'+esc(questions[i])+'">'+chips[i]+'</button>').join('')+'</div></div></section><div class="homegrid"><section class="tile"><h2>Показатели группы</h2><p class="muted">II–III кварталы 2026 · млн ₽</p><div class="table"><table><thead><tr><th>Показатель</th><th>II квартал</th><th>III квартал*</th></tr></thead><tbody>'+snapshots.map(([label,a,b,i])=>'<tr><th scope="row"><button data-query="'+i+'">'+label+'</button></th><td>'+(a===null?'Нет данных':fmt(a))+'</td><td><strong>'+fmt(b)+'</strong></td></tr>').join('')+'</tbody></table></div><p class="muted">* По «Агро» учтены июль и август.</p></section><section class="tile tax-summary"><h2>Уплата налогов</h2><p class="muted">III квартал · млн ₽</p><div class="track" aria-hidden="true"><i style="width:'+barWidth(paidOnTime,taxesDue)+'"></i><i style="width:'+barWidth(taxesDue-paidOnTime,taxesDue)+'"></i></div>'+taxLegend+'<button class="secondary" data-query="0">По компаниям</button></section></div>';
 }
 let selectedSources=[],points=[],selectedCompany=null;
 function sourceButton(source){return ' data-source="'+(selectedSources.push(source)-1)+'" aria-pressed="false" aria-controls="evidence"'}
@@ -421,7 +449,7 @@ function companyPanel(p){
    const row=rows[p.i];
    details=[...p.details]; if(question===0)details.push(['Налоги к уплате',cash(row[6])],['Налоги уплачены в срок',cash(row[7])],['Налоги вне срока',cash(row[6]-row[7])]);
  }
- return '<section class="company-panel" aria-label="Выбранная компания"><div><h3>'+chartCompany(p)+'</h3><button class="link" data-clear-company>Сбросить выбор</button></div><dl>'+details.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl><button class="secondary" data-company-evidence>К исходным данным</button></section>';
+ return '<section class="company-panel" aria-label="Выбранная компания"><div><h3>'+chartCompany(p)+'</h3><button class="link" data-clear-company>Сбросить выбор</button></div><dl>'+details.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl><button class="secondary" data-company-evidence>Показать исходные данные</button></section>';
 }
 function comparisonView(m,label){
  if(chartView==='table')return comparisonTable(m);
@@ -495,7 +523,7 @@ function savedCard(r,i){
 }
 function reports(){
  const templates=[[2,'Выручка компаний','Динамика за II и III кварталы'],[3,'Пени по компаниям','Пени за III квартал и связь с просрочкой']];
- return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Чтобы сохранить ответ, нажмите «Сохранить как отчёт».</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside aria-labelledby="standard-reports-heading"><div class="reports-heading"><h2 id="standard-reports-heading">Типовые отчёты</h2></div><div class="tile standard">'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</div></aside></div>';
+ return '<h1 class="heading">Отчёты</h1><div class="report-layout"><section><div class="reports-heading"><h2>Сохранённые отчёты</h2><span>'+saved.length+'</span></div>'+(saved.length?'<div class="report-cards">'+saved.map(savedCard).join('')+'</div>':'<div class="tile report-empty"><h3>Пока нет сохранённых отчётов</h3><p>Задайте вопрос и откройте ответ. Нажмите «Сохранить как отчёт», чтобы вернуться к нему с теми же фильтрами.</p><button class="secondary" data-nav="home">К вопросам</button></div>')+'</section><aside aria-labelledby="standard-reports-heading"><div class="reports-heading"><h2 id="standard-reports-heading">Типовые отчёты</h2></div><div class="tile standard">'+templates.map(([q,title,desc])=>'<button data-typical="'+q+'"><strong>'+title+' ↗</strong><small>'+desc+'</small></button>').join('')+'</div></aside></div>';
 }
 function docs(){return `<div class="case-head"><h1>О решении</h1></div>
 <div class="case-body">
@@ -577,12 +605,13 @@ function render(focus=true){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===(page==='answer'?origin:page)?'page':'false'));
  if(page!=='busy')main.innerHTML=({home,answer,reports,docs})[page]();
  observeSavePosition();
- if(focus){window.scrollTo(0,0);(main.querySelector('h1[tabindex]')||main).focus({preventScroll:true})}
+ if(focus){window.scrollTo(0,0);const h=main.querySelector('h1');if(h)h.tabIndex=-1;(h||main).focus({preventScroll:true})}
 }
 function go(next){main.classList.remove('finishing');clearTimeout(timer);page=next;render()}
 function open(i,from='home',r=null){selectedCompany=null;question=i;origin=from;trade=r?.trade===true;basis=i===1?r?.adjusted===true:r?.fullOnly===true;activeReport=r;chartView=chartViews.some(([id])=>id===r?.chartView)?r.chartView:(Object.hasOwn(legacyViews,r?.chartView)?legacyViews[r.chartView]:'bars');go('answer')}
 function think(i,text=questions[i]){
  if(page==='busy')return;
+ pendingQuery=text;
  historyIds=[i,...historyIds.filter(j=>j!==i)];
  try{localStorage.setItem('vector.recent',JSON.stringify(historyIds))}catch{}
  if(reduced()){open(i);return}
@@ -592,13 +621,14 @@ function think(i,text=questions[i]){
  main.innerHTML='<section class="processing enter"><p>Ваш вопрос</p><h1>'+esc(text)+'</h1><div class="progress" aria-hidden="true"><i></i></div><p role="status">'+steps[i]+'</p><div class="actions"><button class="link" data-nav="home">Отмена</button></div></section>';
  const panel=main.querySelector('.processing');
  if(from&&panel?.animate){const to=panel.getBoundingClientRect();panel.animate([{transform:'translateY('+Math.max(-120,Math.min(120,from.top-to.top))+'px)',opacity:.55},{transform:'translateY(0)',opacity:1}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'})}
- main.focus();timer=setTimeout(()=>{if(page!=='busy')return;main.classList.add('finishing');timer=setTimeout(()=>open(i),180)},1100);
+ main.focus();timer=setTimeout(()=>{if(page!=='busy')return;main.classList.add('finishing');timer=setTimeout(()=>open(i),140)},760);
 }
+function cancelQuestion(){const value=pendingQuery;go('home');const field=document.querySelector('#query');field.value=value;field.focus()}
 function preserveFocus(selector){render(false);main.querySelector(selector)?.focus({preventScroll:true})}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.nav){go(d.nav);return}
+ if(d.nav){if(page==='busy'&&d.nav==='home'&&b.closest('.processing'))cancelQuestion();else go(d.nav);return}
  if(d.query!==undefined){think(+d.query);return}
  if(d.case!==undefined){open(Number(d.case),'docs');return}
  if(d.typical!==undefined){open(+d.typical,'reports');return}
@@ -635,7 +665,7 @@ document.addEventListener('click',e=>{
    details.open=true;details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'});return;
  }
  if('save' in d){dialog.querySelector('input').value=activeReport?.name||model().title;dialog.querySelector('.status').textContent='';dialog.showModal();return}
- if('update' in d){const updated={...activeReport,updatedAt:new Date().toISOString(),updated:stamp(),chartView,trade,adjusted:question===1&&basis,fullOnly:question===2&&basis};const next=saved.map(x=>x===activeReport?updated:x);if(persist(next)){activeReport=updated;document.querySelector('#report-status').textContent='Расчёт обновлён. Данные в исходном наборе совпадают.'}else document.querySelector('#report-status').textContent='Браузер заблокировал сохранение.'}
+ if('update' in d){const updated={...activeReport,updatedAt:new Date().toISOString(),updated:stamp(),chartView,trade,adjusted:question===1&&basis,fullOnly:question===2&&basis};const next=saved.map(x=>x===activeReport?updated:x);if(persist(next)){activeReport=updated;document.querySelector('#report-status').textContent='Отчёт обновлён. Текущие фильтры и вид графика сохранены.'}else document.querySelector('#report-status').textContent='Браузер заблокировал сохранение.'}
  if(b.id==='close-save')dialog.close();
 });
 const stamp=()=>new Date().toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
@@ -643,19 +673,19 @@ function persist(next){try{localStorage.setItem('vector.cfo.reports.v1',JSON.str
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,data=new FormData(f);
  if(f.id==='save-form'){const name=String(data.get('title')).trim();if(!name){f.querySelector('.status').textContent='Введите название.';return}const r={name,createdAt:new Date().toISOString(),q:question,chartView,trade,adjusted:question===1&&basis,fullOnly:question===2&&basis,updated:stamp()};if(persist([r,...saved])){dialog.close();go('reports')}else f.querySelector('.status').textContent='Браузер заблокировал сохранение.';return}
- if(f.id==='refine'){const value=String(data.get('scope')).toLowerCase();const cleaned=value.trim().replace(/[«»".,!?]/g,'').replace(/[–—]/g,'-').replace(/\s+/g,' '); const isTrade=/^(?:только |по )?(?:вектор[ -]?)?торг(?:у)?$/.test(cleaned), isGroup=/^(?:вся группа|все компании|по всей группе|по группе)$/.test(cleaned); if(isTrade||isGroup){trade=isTrade;preserveFocus('[data-refine]')}else document.querySelector('#refine-error').textContent='Можно выбрать только «Торг» или всю группу. Введите один из этих вариантов.';return}
+ if(f.id==='refine'){const value=String(data.get('scope')).toLowerCase();const cleaned=value.trim().replace(/[«»".,!?]/g,'').replace(/[–—]/g,'-').replace(/\s+/g,' '); const isTrade=/^(?:только |по )?(?:вектор[ -]?)?торг(?:у)?$/.test(cleaned), isGroup=/^(?:вся группа|все компании|по всей группе|по группе)$/.test(cleaned); if(isTrade||isGroup){trade=isTrade;preserveFocus('[data-refine]')}else document.querySelector('#refine-error').textContent='Введите «Только Торг» или «Вся группа». Другие фильтры в этом прототипе недоступны.';return}
  const input=String(data.get('query')).trim(),v=input.toLowerCase().replace(/ё/g,'е');
  const known=questions.findIndex(q=>q.toLowerCase().replace(/ё/g,'е')===v);
  const patterns=[/не хват|нехват|кассов|в срок|ликвид/,/нагрузк/,/выручк/,/пен[ияе]/,/контрагент|меридиан|завис/];
  const order=[3,1,4,0,2];
  const deferredContext=/(?:отсрочк|разов.{0,12}платеж)/.test(v); const unsupportedYear=!deferredContext&&/\b(?:19|20)\d{2}\b/.test(v)&&Array.from(v.matchAll(/\b(?:19|20)\d{2}\b/g)).some(([year])=>year!=='2026'); const i=unsupportedYear?undefined:known>=0?known:order.find(j=>patterns[j].test(v));
- if(i!==undefined)think(i,input);else document.querySelector('#query-error').textContent='В прототипе доступны пять сценариев. Выберите один из вопросов ниже.';
+ if(i!==undefined)think(i,input);else document.querySelector('#query-error').textContent='Этот вопрос не входит в пять сценариев прототипа. Выберите пример ниже.';
 });
 document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-point]');if(el&&e.pointerType!=='touch')showTip(el)});
 document.addEventListener('pointerout',e=>{const el=e.target.closest('[data-point]');if(el&&el===visibleTip&&!el.contains(e.relatedTarget))hideTip()});
 document.addEventListener('focusin',e=>{const el=e.target.closest('[data-point]');if(el)showTip(el);else hideTip()});
 document.addEventListener('focusout',e=>{if(e.target===visibleTip)hideTip()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTip(true);if(page==='busy'){go('home');document.querySelector('#query').focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTip(true);if(page==='busy'){cancelQuestion()}}});
 window.addEventListener('scroll',()=>hideTip(true),{passive:true});window.addEventListener('resize',()=>hideTip(true));
 render(false);
 </script></body></html>
