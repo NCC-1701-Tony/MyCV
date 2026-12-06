@@ -202,6 +202,12 @@ nav [aria-current=page],.secondary[aria-pressed=true]{font-weight:550}
 .tax-summary{display:flex;flex-direction:column}
 .tax-summary .total-home:last-of-type{margin-bottom:16px}
 .tax-summary>.secondary{align-self:flex-start;margin-top:auto}
+
+.tax-summary .track{margin:8px 0 6px}
+.tax-label,.tax-value{display:flex;align-items:center;gap:8px}
+.tax-swatch{flex:none;width:10px;height:10px;border-radius:3px;background:var(--a)}
+.tax-swatch.late{background:var(--b)}
+.tax-value small{min-width:5ch;text-align:right;color:var(--muted);font-size:12px}
 </style></head><body><a class="skip-main" href="#main">К содержанию</a><header><div class="top"><span class="logo">Вектор</span><nav aria-label="Разделы"><button data-nav="home">Аналитика</button><button data-nav="reports">Отчёты</button><button data-nav="docs">О решении</button></nav><small>Антон Данилов · <time datetime="2026-12-06">06.12.2026</time> · 3 часа</small></div></header><main id="main" tabindex="-1"></main><div class="tip" id="tip" role="tooltip" hidden></div><dialog id="save"><form id="save-form"><h2>Сохранить отчёт</h2><label>Название<input name="title" autocomplete="off" maxlength="120" required></label><p class="status" role="status"></p><div class="actions"><button type="button" class="secondary" id="close-save">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
 <script>
 'use strict';
@@ -272,7 +278,12 @@ function model(q=question,tradeOnly=trade,comparison=basis){
 }
 function home(){
  const snapshots=[['Выручка',sum(0),sum(1),2],['Налоги к уплате',sum(5),sum(6),1],['Пени',null,sum(8),3]];
- return '<h1 class="heading">Финансовая аналитика</h1><section class="composer"><label for="query">Задайте вопрос</label><form id="ask" class="query-form"><span class="search-icon" aria-hidden="true"></span><input id="query" name="query" type="search" autocomplete="off" placeholder="Как изменилась выручка?" required><button class="primary">Спросить</button></form><p id="query-error" class="status" role="status"></p><div class="recent"><h2>Недавние вопросы</h2><div class="chips">'+historyIds.map(i=>'<button class="chip" data-query="'+i+'" title="'+esc(questions[i])+'">'+chips[i]+'</button>').join('')+'</div></div></section><div class="homegrid"><section class="tile"><h2>Показатели группы</h2><p class="muted">II–III кварталы 2026 · млн ₽</p><div class="table"><table><thead><tr><th>Показатель</th><th>II квартал</th><th>III квартал*</th></tr></thead><tbody>'+snapshots.map(([label,a,b,i])=>'<tr><th scope="row"><button data-query="'+i+'">'+label+'</button></th><td>'+(a===null?'Нет данных':fmt(a))+'</td><td><strong>'+fmt(b)+'</strong></td></tr>').join('')+'</tbody></table></div><p class="muted">* По «Агро» учтены июль и август.</p></section><section class="tile tax-summary"><h2>Уплата налогов</h2><p class="muted">III квартал · млн ₽</p><div class="track" aria-hidden="true"><i style="width:'+barWidth(sum(7),sum(6))+'"></i><i style="width:'+barWidth(sum(6)-sum(7),sum(6))+'"></i></div><div class="total-home"><span>В срок</span><b>'+fmt(sum(7))+'</b></div><div class="total-home"><span>Вне срока</span><b>'+fmt(sum(6)-sum(7))+'</b></div><button class="secondary" data-query="0">По компаниям</button></section></div>';
+ const taxesDue=sum(6),paidOnTime=sum(7);
+ const taxLegend=[['В срок',paidOnTime,'on-time'],['Вне срока',taxesDue-paidOnTime,'late']].map(([label,amount,kind])=>{
+   const share=pct(amount,taxesDue);
+   return '<div class="total-home"><span class="tax-label"><i class="tax-swatch '+kind+'" aria-hidden="true"></i>'+label+'</span><span class="tax-value"><b>'+fmt(amount)+'</b><small>'+share+'</small></span></div>';
+ }).join('');
+ return '<h1 class="heading">Финансовая аналитика</h1><section class="composer"><label for="query">Задайте вопрос</label><form id="ask" class="query-form"><span class="search-icon" aria-hidden="true"></span><input id="query" name="query" type="search" autocomplete="off" placeholder="Как изменилась выручка?" required><button class="primary">Спросить</button></form><p id="query-error" class="status" role="status"></p><div class="recent"><h2>Недавние вопросы</h2><div class="chips">'+historyIds.map(i=>'<button class="chip" data-query="'+i+'" title="'+esc(questions[i])+'">'+chips[i]+'</button>').join('')+'</div></div></section><div class="homegrid"><section class="tile"><h2>Показатели группы</h2><p class="muted">II–III кварталы 2026 · млн ₽</p><div class="table"><table><thead><tr><th>Показатель</th><th>II квартал</th><th>III квартал*</th></tr></thead><tbody>'+snapshots.map(([label,a,b,i])=>'<tr><th scope="row"><button data-query="'+i+'">'+label+'</button></th><td>'+(a===null?'Нет данных':fmt(a))+'</td><td><strong>'+fmt(b)+'</strong></td></tr>').join('')+'</tbody></table></div><p class="muted">* По «Агро» учтены июль и август.</p></section><section class="tile tax-summary"><h2>Уплата налогов</h2><p class="muted">III квартал · млн ₽</p><div class="track" aria-hidden="true"><i style="width:'+barWidth(paidOnTime,taxesDue)+'"></i><i style="width:'+barWidth(taxesDue-paidOnTime,taxesDue)+'"></i></div>'+taxLegend+'<button class="secondary" data-query="0">По компаниям</button></section></div>';
 }
 let selectedSources=[],points=[];
 function sourceButton(source){return ' data-source="'+(selectedSources.push(source)-1)+'" aria-pressed="false" aria-controls="evidence"'}
