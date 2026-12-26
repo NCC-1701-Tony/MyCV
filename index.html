@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-switch.css?v=7">
+<link rel="stylesheet" href="style-switch.css?v=8">
 <script>try{var d=document.documentElement,s=localStorage.getItem('cv-style'),t=localStorage.getItem('cv-theme');if(s==='bold')d.setAttribute('data-style','bold');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="style-switch.js?v=7" defer></script>
+<script src="style-switch.js?v=8" defer></script>
 <style>
 /* Scene: рекрутер или нанимающий руководитель смотрит резюме днём на ноутбуке,
    быстро, часто с телефона между встречами. Светлая тема, кобальт как несущий цвет. */
@@ -34,14 +34,14 @@
   --ink:       oklch(22% 0.02 267);
   --muted:     oklch(46% 0.02 267);
   --line:      oklch(89% 0.01 267);
-  --cobalt:    oklch(46% 0.205 267);
-  --cobalt-ink:oklch(47% 0.22 267);   /* кобальт для текста на светлом фоне */
+  --cobalt:    #0044FF;
+  --cobalt-ink:#0044FF;   /* кобальт для текста на светлом фоне */
   --cobalt-soft:oklch(94% 0.04 267);
-  --on-cobalt: oklch(97.5% 0.008 267);
+  --on-cobalt: #fff;
 
   --hero-bg:   var(--cobalt);
   --hero-ink:  var(--on-cobalt);
-  --hero-muted:oklch(92% 0.04 267);
+  --hero-muted:#E5ECFF;
   --bar-1:     oklch(97.5% 0.008 267 / .22);
   --bar-2:     oklch(97.5% 0.008 267 / .42);
   --bar-3:     var(--on-cobalt);
@@ -57,7 +57,7 @@
     --ink:       oklch(93% 0.01 267);
     --muted:     oklch(72% 0.02 267);
     --line:      oklch(30% 0.025 267);
-    --cobalt-ink:oklch(78% 0.13 267);
+    --cobalt-ink:#A8BEFF;
     --cobalt-soft:oklch(28% 0.07 267);
   }
 }
@@ -69,7 +69,7 @@
     --ink:       oklch(93% 0.01 267);
     --muted:     oklch(72% 0.02 267);
     --line:      oklch(30% 0.025 267);
-    --cobalt-ink:oklch(78% 0.13 267);
+    --cobalt-ink:#A8BEFF;
     --cobalt-soft:oklch(28% 0.07 267);
 }
 }
@@ -185,7 +185,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
   background:var(--cobalt);color:var(--on-cobalt);font-weight:600;font-size:16px;text-decoration:none;
   transition:transform .25s var(--ease),background-color .2s;
 }
-.btn:hover{background:oklch(40% 0.19 267)}
+.btn:hover{background:#0036CC}
 .btn:active{transform:translateY(1px) scale(.985)}
 .link{display:inline-flex;align-items:center;gap:6px;color:var(--cobalt-ink);font-weight:600;font-size:16px;text-underline-offset:4px}
 
@@ -225,38 +225,35 @@ main{padding:clamp(44px,6vw,80px) 0 0}
   background:var(--cobalt);color:var(--on-cobalt);font-weight:600;font-size:16px;text-decoration:none;
   box-shadow:0 6px 20px oklch(30% 0.12 267 / .28);
   transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s,background-color .2s}
-.float:hover{background:oklch(40% 0.19 267)}
+.float:hover{background:#0036CC}
 .float.is-hidden{opacity:0;visibility:hidden;transform:translateY(12px)}
 @media (prefers-reduced-motion:reduce){.float{transition:none}}
 
-/* ---------- Стиль «Кирпич» (тестовый): белый фон, кирпичная шапка #B83822 ----------
-   Включается переключателем в шапке, html[data-style="bold"]. Кирпичные только шапка и цифры,
-   кнопки, подписи и ссылки чёрные.
-   Только для экрана: печать и PDF остаются как были. */
+/* Изумрудная тема для экрана. Сохраняем ключ bold для прежних настроек. */
 @media screen{
   html[data-style="bold"]{
     color-scheme:light;
     --bg:        #fff;
-    --surface:   oklch(98.5% 0.003 32);
-    --ink:       oklch(22% 0.02 32);
-    --muted:     oklch(46% 0.02 32);
-    --line:      oklch(90% 0.012 32);
-    --brick:     #9f2a16;
-    --cobalt:    oklch(22% 0.02 32);     /* кнопки: чёрные */
-    --cobalt-ink:oklch(22% 0.02 32);     /* подписи, ссылки, теги, иконки: чёрные */
-    --cobalt-soft:oklch(96.5% 0.004 32);
+    --surface:   oklch(98.5% 0.003 166);
+    --ink:       oklch(22% 0.02 166);
+    --muted:     oklch(46% 0.02 166);
+    --line:      oklch(90% 0.012 166);
+    --emerald:     #006B54;
+    --cobalt:    oklch(22% 0.02 166);     /* кнопки: чёрные */
+    --cobalt-ink:oklch(22% 0.02 166);     /* подписи, ссылки, теги, иконки: чёрные */
+    --cobalt-soft:oklch(96.5% 0.004 166);
     --on-cobalt: #fff;
-    --hover:     oklch(34% 0.02 32);
+    --hover:     oklch(34% 0.02 166);
     --btn-ink:   #fff;
-    --num:       var(--brick);
-    --hero-bg:   var(--brick);
+    --num:       var(--emerald);
+    --hero-bg:   var(--emerald);
     --hero-ink:  var(--on-cobalt);
-    --hero-muted:oklch(93% 0.03 32);
+    --hero-muted:#D6F7ED;
     --bar-1:     rgb(255 255 255 / .22);
     --bar-2:     rgb(255 255 255 / .42);
     --bar-3:     #fff;
   }
-  /* Кирпичным остаются только цифры, всё остальное чёрное */
+  /* Изумрудными остаются только цифры, всё остальное чёрное */
   html[data-style="bold"] .when b,
   html[data-style="bold"] .m-main b,
   html[data-style="bold"] .m-sub b,
@@ -276,39 +273,39 @@ main{padding:clamp(44px,6vw,80px) 0 0}
   html[data-style="bold"] .float{box-shadow:0 6px 20px oklch(20% 0.02 32 / .28)}
 }
 
-/* «Кирпич» в тёмной теме: тёплый графит, светлые кнопки и подписи, цифры светлым кирпичом (на тёмном фоне #B83822 не читается) */
+/* Изумрудная тема с тёмным фоном. */
 @media screen and (prefers-color-scheme:dark){
   html[data-style="bold"]:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:        oklch(16.5% 0.01 32);
-    --surface:   oklch(20.5% 0.012 32);
-    --ink:       oklch(93% 0.008 32);
-    --muted:     oklch(72% 0.012 32);
-    --line:      oklch(29% 0.014 32);
-    --cobalt:    oklch(93% 0.008 32);    /* кнопки: светлые */
-    --cobalt-ink:oklch(93% 0.008 32);
-    --cobalt-soft:oklch(25% 0.012 32);
-    --btn-ink:   oklch(17% 0.01 32);
-    --hover:     oklch(84% 0.008 32);
-    --num:       oklch(72% 0.14 32);
-    --hero-bg:   var(--brick);
+    --bg:        oklch(16.5% 0.01 166);
+    --surface:   oklch(20.5% 0.012 166);
+    --ink:       oklch(93% 0.008 166);
+    --muted:     oklch(72% 0.012 166);
+    --line:      oklch(29% 0.014 166);
+    --cobalt:    oklch(93% 0.008 166);    /* кнопки: светлые */
+    --cobalt-ink:oklch(93% 0.008 166);
+    --cobalt-soft:oklch(25% 0.012 166);
+    --btn-ink:   oklch(17% 0.01 166);
+    --hover:     oklch(84% 0.008 166);
+    --num:       #69DDB8;
+    --hero-bg:   var(--emerald);
   }
 }
 @media screen{
   html[data-style="bold"][data-theme="dark"]{
     color-scheme:dark;
-    --bg:        oklch(16.5% 0.01 32);
-    --surface:   oklch(20.5% 0.012 32);
-    --ink:       oklch(93% 0.008 32);
-    --muted:     oklch(72% 0.012 32);
-    --line:      oklch(29% 0.014 32);
-    --cobalt:    oklch(93% 0.008 32);    /* кнопки: светлые */
-    --cobalt-ink:oklch(93% 0.008 32);
-    --cobalt-soft:oklch(25% 0.012 32);
-    --btn-ink:   oklch(17% 0.01 32);
-    --hover:     oklch(84% 0.008 32);
-    --num:       oklch(72% 0.14 32);
-    --hero-bg:   var(--brick);
+    --bg:        oklch(16.5% 0.01 166);
+    --surface:   oklch(20.5% 0.012 166);
+    --ink:       oklch(93% 0.008 166);
+    --muted:     oklch(72% 0.012 166);
+    --line:      oklch(29% 0.014 166);
+    --cobalt:    oklch(93% 0.008 166);    /* кнопки: светлые */
+    --cobalt-ink:oklch(93% 0.008 166);
+    --cobalt-soft:oklch(25% 0.012 166);
+    --btn-ink:   oklch(17% 0.01 166);
+    --hover:     oklch(84% 0.008 166);
+    --num:       #69DDB8;
+    --hero-bg:   var(--emerald);
   }
 }
 
@@ -341,20 +338,20 @@ main{padding:clamp(44px,6vw,80px) 0 0}
 @page{size:A4;margin:12mm}
 @media print{
   :root{
-    --bg:#fff;--surface:#fff;--ink:#111;--muted:#444;--line:#cfcfcf;--cobalt-ink:#1f36c9;--cobalt-soft:#eef0ff;
+    --bg:#fff;--surface:#fff;--ink:#111;--muted:#444;--line:#cfcfcf;--cobalt-ink:#0044FF;--cobalt-soft:#eef0ff;
     --hero-bg:transparent;--hero-ink:#111;--hero-muted:#444;
-    --bar-1:#e4e4e4;--bar-2:#bdbdbd;--bar-3:#1f36c9;--bar-3-ink:#fff;
+    --bar-1:#e4e4e4;--bar-2:#bdbdbd;--bar-3:#0044FF;--bar-3-ink:#fff;
   }
   body{font-size:10.5pt;background:#fff}
   .hero{padding:0 0 10mm}
   .hero h1{font-size:34pt}
   .contacts a,.contacts span{border-bottom-color:#cfcfcf;min-height:0;padding:2px 0}
-  .seg.d{border-color:#1f36c9}
+  .seg.d{border-color:#0044FF}
   .axis,.career h2{color:#444;border-color:#cfcfcf}
   .seg,.award,.rollout div,.m-main,.case{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .seg{animation:none}
   .job,.case{break-inside:avoid}
-  .btn,.btn-hero{background:none;color:#1f36c9;border:1px solid #1f36c9}
+  .btn,.btn-hero{background:none;color:#0044FF;border:1px solid #0044FF}
   main{padding-top:8mm}
   .float,.btn-hero-ghost{display:none}
 }
@@ -367,7 +364,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
     <button type="button" class="settings-btn" aria-expanded="false" aria-controls="settings-panel" aria-label="Настройки сайта" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <div class="settings-panel" id="settings-panel" hidden>
       <p id="set-color">Цвет</p>
-      <div class="seg-ctl" role="group" aria-labelledby="set-color"><button type="button" data-set-style="blue" aria-pressed="true"><i class="sw-blue"></i>Синий</button><button type="button" data-set-style="bold" aria-pressed="false"><i class="sw-bold"></i>Кирпич</button></div>
+      <div class="seg-ctl" role="group" aria-labelledby="set-color"><button type="button" data-set-style="blue" aria-pressed="true"><i class="sw-blue"></i>Синий</button><button type="button" data-set-style="bold" aria-pressed="false"><i class="sw-bold"></i>Изумруд</button></div>
       <p id="set-theme">Тема</p>
       <div class="seg-ctl" role="group" aria-labelledby="set-theme"><button type="button" data-set-theme="auto" aria-pressed="true">Авто</button><button type="button" data-set-theme="light" aria-pressed="false">Светлая</button><button type="button" data-set-theme="dark" aria-pressed="false">Тёмная</button></div>
     </div>
