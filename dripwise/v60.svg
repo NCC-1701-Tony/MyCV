@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none" stroke="#ffe9cc" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="ceramic"><stop stop-color="#c4551a"/><stop offset=".32" stop-color="#ff9143"/><stop offset=".7" stop-color="#f66920"/><stop offset="1" stop-color="#a0330d"/></linearGradient>
+<linearGradient id="glass"><stop stop-color="#a7917e"/><stop offset=".22" stop-color="#514035"/><stop offset=".8" stop-color="#35261e"/><stop offset="1" stop-color="#ad9784"/></linearGradient>
+</defs>
+<path d="M220 246C323 205 314 347 232 333" stroke="#e6c6a5" stroke-width="20"/><path d="M220 246C323 205 314 347 232 333" stroke="#422b1f" stroke-width="14"/>
+<path fill="url(#glass)" d="M57 224L81 250C89 274 34 321 48 358Q60 383 148 383T248 358C260 321 206 269 218 231Z"/>
+<path d="M60 320Q44 355 68 363Q147 385 229 363Q249 352 235 320Z" fill="#30130c" stroke="#d27a37"/>
+<ellipse cx="147" cy="320" rx="88" ry="15" fill="#873314" stroke="#ff9e50"/>
+<path d="M78 318Q110 307 163 310M64 346L66 353M67 326L89 278" stroke-width="6"/>
+<path d="M187 282H211M194 294H216M187 306H220M194 318H225M187 330H228" stroke-width="2"/>
+<path d="M84 226L90 256Q146 269 217 256L218 223" fill="#281c18"/>
+<path d="M52 211Q145 194 246 211L246 223Q150 248 52 223Z" fill="#ac4211"/>
+<ellipse cx="149" cy="211" rx="97" ry="13" fill="url(#ceramic)"/>
+<path d="M225 100C301 48 326 172 217 165L195 181" stroke="#ffdbad" stroke-width="24"/><path d="M225 100C301 48 326 172 217 165L195 181" stroke="#ed631f" stroke-width="18"/>
+<path d="M24 72Q46 134 111 209Q151 219 187 209Q247 139 269 72Z" fill="url(#ceramic)"/>
+<ellipse cx="146.5" cy="72" rx="122.5" ry="24" fill="#88310d"/>
+<path d="M38 74L49 30Q127 5 238 29L253 75Q150 108 38 74Z" fill="#f5d8aa"/>
+<path d="M49 30Q127 5 238 29Q176 66 49 30Z" fill="#b4855b"/>
+<path d="M51 31Q98 68 104 89L56 80Z" fill="#fff4d9"/>
+<path d="M62 64L88 81M200 84L232 37" stroke="#c7996b" stroke-width="2"/>
+<path d="M24 72Q120 120 269 72" stroke-width="6"/>
+<g stroke="#ffbb6c" stroke-width="5">
+<path d="M47 98Q56 123 113 200M70 106Q68 135 121 205M97 110Q82 145 131 207M125 113Q99 149 141 207M155 113Q123 153 151 207M185 111Q144 154 161 207M213 107Q166 154 171 206M240 99Q193 152 181 203"/>
+</g></svg>

@@ -1,4 +1,4 @@
-.brewers{margin:0;position:relative;isolation:isolate;aspect-ratio:1.04;background:radial-gradient(ellipse at 54% 60%,#915a363d,transparent 68%)}
+.brewers{margin:0;position:relative;isolation:isolate;aspect-ratio:1.04;background:radial-gradient(ellipse closest-side,#df8f4855,transparent 100%)}
 .pot{position:absolute;filter:drop-shadow(0 22px 14px #0005);transition:transform .65s cubic-bezier(.2,.7,.2,1)}
 .chemex{width:48%;right:1%;top:0;transform:translate(calc(-1 * var(--dx,0px)),var(--dy,0px)) rotate(7deg)}
 .v60{width:57%;left:0;bottom:0;transform:translate(var(--dx,0px),calc(-1 * var(--dy,0px))) rotate(-7deg)}
@@ -15,24 +15,37 @@
 #zoom::backdrop{background:#100c09c7;backdrop-filter:blur(8px)}
 #zoom img{width:auto;max-height:92dvh;max-width:94vw}
 #zoom button{position:fixed;right:12px;top:12px;border:1px solid #fff4;color:white;background:#211c18;border-radius:50%;font:26px/1 var(--sans);width:44px;height:44px;cursor:pointer}
-.explore{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;margin-top:64px}
-#wheel svg{display:block;width:100%;max-width:560px;margin:auto;overflow:visible}
-#wheel path{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:opacity .15s}
-#wheel text{pointer-events:none;fill:#241913;font:650 13px var(--sans)}
-.sense .kicker{margin-bottom:20px}
-#senseHint{margin:16px 0 22px;color:var(--ink-2)}
-#choices{display:flex;gap:8px;flex-wrap:wrap}
-#choices button,#rewind{cursor:pointer;min-height:44px;border-radius:24px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--sans)}
-#choices button:before{content:'';display:inline-block;width:10px;height:10px;background:var(--swatch);border-radius:50%;margin-right:8px}
-#rewind{padding-left:0;background:none;border:0;color:var(--accent);margin-top:16px}
 .stick ul{grid-template-columns:repeat(5,minmax(0,1fr));gap:32px 22px}
 .stick small{display:block;margin:6px auto 0;color:var(--ink-2);font-weight:450;font-size:13px;max-width:21ch}
 .stick .s-img,.nal .s-img{width:100%;max-width:155px;margin:0 auto 6px}
 .stick .on img,.nal img{filter:drop-shadow(2px 6px 6px #37201226)}
-@media(hover:hover){.shots button:hover img{transform:translateY(-4px)}#choices button:hover{border-color:var(--ink)}#wheel path:hover{opacity:.76}}
-@media(max-width:900px){.brewers{width:min(100%,520px);margin:auto}.shots{grid-template-columns:repeat(3,minmax(0,1fr))}.shots img{border-radius:18px}.explore{grid-template-columns:1fr;gap:28px}.stick ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:580px){.shots,.stick ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.shots.desktop{grid-template-columns:1fr}.shots button:last-child:nth-child(odd):not(.desktop button){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}.stick small{font-size:12px}.walkTop .seg{width:100%}.walkTop button{flex:1}.explore{margin-top:32px}.sense .kicker{display:none}.brewers{width:96%}}
-@media(prefers-reduced-motion:reduce){.pot,.shots img,#wheel path{transition:none!important;transform:none!important}}
-#findNote{width:100%;padding:12px 16px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+@media(hover:hover){.shots button:hover img{transform:translateY(-4px)}}
+@media(max-width:900px){.brewers{width:min(100%,520px);margin:auto}.shots{grid-template-columns:repeat(3,minmax(0,1fr))}.shots img{border-radius:18px}.stick ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){.shots,.stick ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.shots.desktop{grid-template-columns:1fr}.shots button:last-child:nth-child(odd):not(.desktop button){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}.stick small{font-size:12px}.walkTop .seg{width:100%}.walkTop button{flex:1}.sense .kicker{display:none}.brewers{width:96%}}
+@media(prefers-reduced-motion:reduce){.pot,.shots img{transition:none!important;transform:none!important}}
+
 #choices{max-height:300px;overflow:auto;padding:3px}
 @media(max-width:720px){.hero-grid{gap:26px}.hero-grid>div:first-child{display:contents}.hero-grid .kicker{order:0}.hero-grid .wordmark{order:1}.brewers{order:2;width:76%}.hero-grid .lead{order:3;margin-top:0}.hero-grid .meta{order:4;margin:0}.hero-grid .cta{order:5;margin:0}}
+#wheel{display:block;width:100%;height:650px;border:0;margin:40px auto 0}
+.hero{overflow:visible}
+.hero .kicker{line-height:1.55;flex-wrap:wrap}
+.brewers{max-width:100%;aspect-ratio:1.08}
+.chemex{width:53%;right:3%;top:0}
+.v60{width:55%;left:3%;bottom:0}
+.recipe{margin-top:42px;padding:clamp(20px,4vw,48px);background:var(--card);border:1px solid var(--line);border-radius:24px;--bloom:#e9a658;--pour:#eb6022;--drip:#508ccf}
+.recipeHead,.pourSteps b{display:flex;align-items:center;gap:10px}
+.recipeHead{justify-content:space-between;flex-wrap:wrap;font-weight:600}
+.recipeHead strong{font:550 clamp(26px,3vw,40px)/1.3 var(--serif);font-variant-numeric:tabular-nums}
+.ribbon{display:grid;gap:4px;margin:24px 0 32px;transition:grid-template-columns .3s ease}
+.ribbon i{height:12px;border-radius:4px;background:var(--phase)}
+.recipe :is(i,li):first-child{--phase:var(--bloom)}
+.recipe :is(i,li):nth-child(2){--phase:var(--pour)}
+.recipe :is(i,li):last-child{--phase:var(--drip)}
+.recipe .pourSteps{margin:0}
+.recipe .pourSteps li{padding:0;border:none}
+.pourSteps b:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--phase)}
+.recipe .pourSteps strong{margin:10px 0 2px}
+.pourSteps span{color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums}
+.pourSteps p{margin:12px 0 0;max-width:32ch}
+@media(max-width:720px){.recipe .pourSteps li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px}.recipe .pourSteps strong{margin:0;font-size:20px}.pourSteps span,.pourSteps p{grid-column:1/-1;margin:0;max-width:none}.recipe .pourSteps li+li{border-top:1px solid var(--line);padding-top:18px}.ribbon{margin:16px 0 24px}.recipeHead{gap:4px}}
+@media(prefers-reduced-motion:reduce){.ribbon{transition:none}}

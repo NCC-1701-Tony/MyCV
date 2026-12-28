@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 480" fill="none" stroke="#ffe8c8" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+<defs>
+<linearGradient id="glass"><stop stop-color="#f8debf" stop-opacity=".45"/><stop offset=".23" stop-color="#fff" stop-opacity=".08"/><stop offset=".75" stop-color="#ffc693" stop-opacity=".15"/><stop offset="1" stop-color="#fff4e5" stop-opacity=".5"/></linearGradient>
+<linearGradient id="coffee" x2=".2" y2="1"><stop stop-color="#b64a19"/><stop offset=".5" stop-color="#451b0e"/><stop offset="1" stop-color="#180e0b"/></linearGradient>
+<linearGradient id="wood"><stop stop-color="#ae4f1d"/><stop offset=".36" stop-color="#ffb562"/><stop offset=".8" stop-color="#c86625"/><stop offset="1" stop-color="#743318"/></linearGradient>
+</defs>
+<path fill="url(#glass)" d="M29 51Q41 118 103 196L104 250C93 294 24 354 32 409C39 464 256 466 268 410C279 357 201 276 198 248L199 192Q252 120 265 58L283 35L250 43Q160 71 29 51Z"/>
+<path fill="url(#coffee)" stroke="#d88642" stroke-width="2" d="M52 356Q27 405 53 420C92 446 215 446 247 419Q270 400 246 356Z"/>
+<ellipse cx="149" cy="356" rx="97" ry="19" fill="#6b290f" stroke="#ed914f"/>
+<path d="M72 354Q104 339 180 345M196 368L219 364" stroke="#ffc077" stroke-width="4"/>
+<ellipse cx="150" cy="51" rx="121" ry="22" fill="#f3dcc3" fill-opacity=".12"/>
+<path d="M40 57Q59 127 119 189M55 92L68 120M48 383Q50 356 88 303M239 340L219 305M44 398L46 405M70 426Q145 447 226 426" stroke-width="6" opacity=".8"/>
+<path d="M242 95L183 197M106 256Q83 308 62 329M258 400Q258 375 246 353" stroke-width="1.5"/>
+<path fill="url(#wood)" stroke="#f59b49" d="M90 184Q149 199 211 184Q194 225 211 263Q148 284 90 263Q106 224 90 184Z"/>
+<path d="M98 193Q145 206 205 192M100 202Q160 217 201 198M98 256Q157 273 204 253M103 249Q141 266 186 251" stroke="#703215" stroke-width="2"/>
+<path d="M97 216Q148 234 203 216M97 225Q149 244 202 225M186 226Q220 258 238 303M187 228Q194 278 215 291" stroke="#401e11" stroke-width="8"/>
+<path d="M97 214Q148 232 203 214M97 223Q149 242 202 223M186 224Q220 256 238 301" stroke="#e89956"/>
+<circle cx="185" cy="226" r="13" fill="#f8bd73" stroke="#5b2915"/><circle cx="189" cy="222" r="3" fill="#fff1cd"/>
+<circle cx="151" cy="313" r="9" stroke-width="2"/>
+</svg>

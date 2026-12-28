@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колесо вкусов DripWise</title><link rel="stylesheet" href="wheel.css">
+<style>html,body{background:transparent;min-height:0;margin:0;overflow:hidden}#atlas{padding:10px 6px 16px}.taste-atlas.card{margin:0;overflow:visible}.taste-wheel{overflow:visible}</style>
+<div id="atlas"></div>
+<script>
+const theme=matchMedia('(prefers-color-scheme:dark)')
+function paint(){document.documentElement.classList.toggle('dark',theme.matches)}
+paint();theme.addEventListener('change',paint)
+new ResizeObserver(([entry])=>{if(frameElement)frameElement.style.height=Math.ceil(entry.target.getBoundingClientRect().height)+'px'}).observe(document.querySelector('#atlas'))
+</script><script src="wheel.js"></script></html>

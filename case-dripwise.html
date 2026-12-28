@@ -558,7 +558,7 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
       </div>
-<figure class="brewers" role="img" aria-label="Воронка V60 и кемекс"><svg class="pot chemex" viewBox="103 17 114 199" aria-hidden="true"><defs><clipPath id="cutchemex"><path clip-rule="evenodd" d="M110 27Q155 55 210 23L201 55L203 55L186 90Q191 94 184 108L184 120L199 153L198 159L194 156L185 133Q225 207 174 209Q115 218 115 181Q116 167 133 132L130 128L137 110L131 95L132 90L117 55L120 55Z"/></clipPath></defs><image width="320" height="240" href="dripwise/chemex.webp" clip-path="url(#cutchemex)"/></svg><svg class="pot v60" viewBox="105 29 128 185" aria-hidden="true"><defs><clipPath id="cutv60"><path clip-rule="evenodd" d="M115 40Q158 32 204 39L200 50C225 46 228 71 187 84L176 103Q214 106 192 113L194 119C231 105 241 166 206 174L207 188C203 215 118 214 111 188L128 121L116 116L122 111Q112 104 142 102L115 48L119 48ZM199 55L189 78Q229 61 199 55ZM195 123L206 169C235 161 226 110 195 123Z"/></clipPath></defs><image width="320" height="240" href="dripwise/v60.webp" clip-path="url(#cutv60)"/></svg></figure>
+<figure class="brewers" role="img" aria-label="Воронка V60 с фильтром и кемекс"><img class="pot chemex" src="dripwise/chemex.svg" alt=""><img class="pot v60" src="dripwise/v60.svg" alt=""></figure>
 
     </div>
   </div>
@@ -606,10 +606,13 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
 <small>Измени порцию, чтобы пересчитать рецепт. В расчёте каждый грамм кофе удерживает примерно 2 мл воды.</small></div></div>
 <div class="block sub"><div><p class="kicker"><b>2.1</b>Таймер V60</p><h3>Что видно на весах</h3></div>
 <p class="copy">В первой версии было два отдельных пролива после смачивания. Я объединил их в один и вывел общий вес воды. Теперь не приходится складывать порции в уме. Ниже пример для мытого кофе с 30 секундами на смачивание, без поправок на помол и прошлые чашки.</p></div>
+<div class="recipe">
+<div class="recipeHead"><span>Время заваривания</span><strong id="finish"></strong></div>
+<div class="ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
 <ol class="pourSteps">
-<li><b>Смочить кофе</b><strong id="wet">До 45 г</strong><p>Распределить воду по всей поверхности. Отсчёт начинается с первой капли.</p></li>
-<li><b>Основной пролив</b><strong id="target">До 284 г</strong><p>Лить тонкой струёй по кругу. Весы показывают общий вес с учётом первой порции.</p></li>
-<li><b>Стекание</b><strong id="finish">2:44–3:04</strong><p>Ориентир по общему времени. Когда капли станут редкими, снять воронку.</p></li></ol>
+<li><b>Смачивание</b><strong id="wet"></strong><span>0:00 – 0:30</span><p>Равномерно смочи кофе и дай ему раскрыться.</p></li>
+<li><b>Основной пролив</b><strong id="target"></strong><span id="pourTime"></span><p>Лей воду по кругу. Первая порция уже входит в общий вес.</p></li>
+<li><b>Стекание</b><strong id="drain"></strong><span id="drainTime"></span><p>Больше не добавляй воду. Когда капли станут редкими, сними воронку.</p></li></ol></div>
 <div class="block sub"><div><p class="kicker"><b>2.2</b>История помола</p><h3>Журнал помогает ещё до старта таймера</h3></div>
 <div class="copy"><p>У двух чашек может совпасть общее время, хотя в одной человек медленнее лил воду, а в другой она дольше проходила через кофе. Поэтому в версии 0.9.4 я разделил эти два отрезка.</p><p>До трёх сопоставимых заварок таймер опирается на базовый расчёт. Затем он учитывает до пяти удачных чашек с оценкой от четырёх звёзд. Сравниваются зерно, порция, воронка, фильтр и настройки кофемолки. Для пролива и стекания отдельно берётся медиана.</p></div></div><div class="walk" data-start="5"><div class="walkTop"><h3>От зерна до чашки</h3><div class="seg"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div></div><div class="shots"><button type="button" aria-label="Увеличить — Главная"><img width="390" height="900" decoding="async" src="dripwise/094/5.png" alt="Главная"><span>Главная</span></button><button type="button" aria-label="Увеличить — Рецепт V60"><img width="390" height="900" decoding="async" src="dripwise/094/6.png" alt="Рецепт V60"><span>Рецепт V60</span></button><button type="button" aria-label="Увеличить — Смачивание"><img width="390" height="900" decoding="async" src="dripwise/094/7.png" alt="Смачивание"><span>Смачивание</span></button><button type="button" aria-label="Увеличить — Готовая чашка"><img width="390" height="900" decoding="async" src="dripwise/094/8.png" alt="Готовая чашка"><span>Готовая чашка</span></button><button type="button" aria-label="Увеличить — Журнал"><img width="390" height="900" decoding="async" src="dripwise/094/9.png" alt="Журнал"><span>Журнал</span></button></div></div>
 
@@ -625,7 +628,7 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
       </div>
 <p class="copy">«Пахнет чем-то фруктовым» — уже хороший ответ. Я сделал его первым шагом. Колесо предлагает сравнить знакомые запахи и постепенно уточнить впечатление. Бергамот здесь означает сходство с ароматом чая Earl Grey, а не добавку в кофе.</p>
     </div>
-<div class="explore"><div id="wheel"></div><div class="sense"><p class="kicker">Попробуй на примере</p><h3 id="senseTitle">Выбери семейство</h3><p id="senseHint" aria-live="polite"></p><input id="findNote" type="search" aria-label="Найти вкусовую ноту" placeholder="Найти ноту"><div id="choices"></div><button id="rewind" type="button">← Назад</button></div></div>
+<iframe id="wheel" src="dripwise/atlas/index.html" title="Интерактивное колесо вкусов DripWise"></iframe>
 <div class="block sub"><div><p class="kicker"><b>3.1</b>В Школе</p><h3>От общего впечатления к точной ноте</h3></div><p class="copy">На одном экране трудно различить 101 оттенок. Я собрал их в 9 семейств и 23 группы. На каждом шаге колесо раскрывает только выбранную ветку. Если слово уже на языке, можно сразу найти его в списке.</p></div><div class="walk" data-start="0"><div class="walkTop"><h3>Как устроено колесо</h3><div class="seg"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div></div><div class="shots"><button type="button" aria-label="Увеличить — Семейства"><img width="390" height="900" decoding="async" src="dripwise/094/0.png" alt="Семейства"><span>Семейства</span></button><button type="button" aria-label="Увеличить — Фруктовые"><img width="390" height="900" decoding="async" src="dripwise/094/1.png" alt="Фруктовые"><span>Фруктовые</span></button><button type="button" aria-label="Увеличить — Цитрусовые"><img width="390" height="900" decoding="async" src="dripwise/094/2.png" alt="Цитрусовые"><span>Цитрусовые</span></button><button type="button" aria-label="Увеличить — Бергамот"><img width="390" height="900" decoding="async" src="dripwise/094/3.png" alt="Бергамот"><span>Бергамот</span></button><button type="button" aria-label="Увеличить — Поиск по списку"><img width="390" height="900" decoding="async" src="dripwise/094/4.png" alt="Поиск по списку"><span>Поиск по списку</span></button></div></div>
 <div class="block sub"><div><p class="kicker"><b>3.2</b>После заварки</p><h3>Нота остаётся вместе с рецептом</h3></div><p class="copy">В Школе можно изучать весь словарь. При оценке я открываю колесо поверх чашки, чтобы сохранить уже введённые ответы. Ноту можно убрать или добавить ещё одну. Позже фильтр по бергамоту поможет найти запись и посмотреть, как именно был заварен кофе.</p></div><div class="walk" data-start="10"><div class="walkTop"><h3>Как сохранить бергамот</h3><div class="seg"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div></div><div class="shots"><button type="button" aria-label="Увеличить — Оценка чашки"><img width="390" height="900" decoding="async" src="dripwise/094/10.png" alt="Оценка чашки"><span>Оценка чашки</span></button><button type="button" aria-label="Увеличить — Семейство"><img width="390" height="900" decoding="async" src="dripwise/094/11.png" alt="Семейство"><span>Семейство</span></button><button type="button" aria-label="Увеличить — Группа"><img width="390" height="900" decoding="async" src="dripwise/094/12.png" alt="Группа"><span>Группа</span></button><button type="button" aria-label="Увеличить — Вкусовая нота"><img width="390" height="900" decoding="async" src="dripwise/094/13.png" alt="Вкусовая нота"><span>Вкусовая нота</span></button><button type="button" aria-label="Увеличить — Нота в оценке"><img width="390" height="900" decoding="async" src="dripwise/094/14.png" alt="Нота в оценке"><span>Нота в оценке</span></button></div></div>
 
@@ -907,6 +910,11 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
   byId('cup').textContent='≈ '+(water-2*g)+' мл'
   byId('wet').textContent='До '+Math.round(g*40/15)+' г'
   byId('target').textContent='До '+water+' г'
+  const drain=60+(g-15)*2, stop=total-drain
+  byId('pourTime').textContent='0:30 – '+time(stop)
+  byId('drainTime').textContent='с '+time(stop)
+  byId('drain').textContent='≈ '+time(drain)
+  document.querySelector('.ribbon').style.gridTemplateColumns='30fr '+(stop-30)+'fr '+drain+'fr'
   byId('finish').textContent=time(total-10)+'–'+time(total+10)
  }
  dose.addEventListener('input',update);update()
@@ -989,5 +997,5 @@ cc=new Int16Array([-528,-729,-528,-686,-502,-748,-502,-708,-476,-716,-476,-677,-
 })();
 </script>
 <dialog id="zoom"><button type="button" aria-label="Закрыть">×</button><img alt=""></dialog>
-<script src="dripwise/flavors.js"></script><script src="dripwise/case.js"></script></body>
+<script src="dripwise/case.js"></script></body>
 </html>
