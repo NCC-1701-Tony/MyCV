@@ -513,10 +513,32 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
 .brewDemo,.pourSteps,.tasteFlow,.vThemes{display:grid;gap:clamp(16px,3vw,42px);margin:48px 0 0;align-items:start}
 .brewDemo{grid-template-columns:1fr 1fr;align-items:center}
 .brewDemo img{width:100%;border-radius:22px;aspect-ratio:1;object-fit:cover}
-.brewDemo label,.brewValues{display:flex;justify-content:space-between;margin:22px 0 6px}
-.brewDemo input{width:100%;accent-color:var(--accent);cursor:pointer;height:32px;margin:0}
-.brewDemo output{font-weight:750;color:var(--accent)}
-.brewValues b,.pourSteps strong{display:block;font:600 clamp(23px,2.4vw,36px)/1.4 var(--serif);font-variant-numeric:tabular-nums}
+ .comparison{min-width:0;font-variant-numeric:tabular-nums}
+.comparison h3{margin:0;text-wrap:balance}
+.comparison>p{margin:14px 0 20px;line-height:1.55;color:var(--ink-2)}
+.switchBrew{display:flex;padding:4px;background:var(--sunk);border-radius:14px;gap:4px;margin:22px 0}
+.switchBrew button{flex:1;cursor:pointer;background:transparent;border:0;border-radius:10px;font:650 15px var(--sans);min-height:44px;color:var(--ink-2)}
+.switchBrew button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 5px #0002}
+.brewKey,.brewName{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.brewKey{font-size:14px;color:var(--ink-2);margin-bottom:18px}
+.brewKey span{display:flex;align-items:center;gap:6px}
+.brewKey span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--tone)}
+.comparison :is(.brewKey span,.brewBar span):first-child{--tone:#f6c577}
+.comparison :is(.brewKey span,.brewBar span):nth-child(2){--tone:#ff8241}
+.comparison :is(.brewKey span,.brewBar span):last-child{--tone:#86bbf6}
+.brewName{justify-content:space-between;font-size:16px;font-weight:650;margin-bottom:8px}
+.brewBar{display:flex;gap:3px;border-radius:9px;overflow:hidden;margin-bottom:18px}
+.brewBar span{display:grid;place-items:center;flex:var(--seconds) 1 0;background:var(--tone);color:#241b13;font:750 15px/42px var(--sans);transition:background .28s}
+.comparison[data-mode=total] .brewBar{gap:0}
+.comparison[data-mode=total] .brewBar span{background:var(--sand-2);color:transparent}
+.comparison[data-mode=total] .brewKey{visibility:hidden}
+.takeaway span{grid-area:1/1}
+.comparison[data-mode=total] .splitNote,.comparison[data-mode=split] .totalNote{visibility:hidden}
+.comparison .takeaway{display:grid;font-size:16px;color:var(--ink);min-height:4.65em;margin:20px 0 10px}
+.comparison small{display:block;font-size:14px}
+@media(max-width:940px){.brewDemo{grid-template-columns:1fr}.brewDemo img{aspect-ratio:2;max-height:390px}}
+@media(max-width:480px){.brewKey{font-size:12px;gap:6px 10px}.brewKey span{gap:4px}.brewBar span{font-size:13px}.switchBrew button{font-size:14px}}
+.pourSteps strong{display:block;font:600 clamp(23px,2.4vw,36px)/1.4 var(--serif);font-variant-numeric:tabular-nums}
 .brewDemo small,.tasteFlow figcaption,.pourSteps p{font-size:15px;line-height:1.55;color:var(--ink-2)}
 .pourSteps{list-style:none;padding:0;grid-template-columns:repeat(3,1fr)}
 .pourSteps li{padding-top:16px;border-top:3px solid var(--accent)}
@@ -528,7 +550,7 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
 @media(max-width:980px){.tasteFlow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.brewDemo,.pourSteps{grid-template-columns:1fr}.brewDemo img{aspect-ratio:1.6}.tasteFlow{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}.tasteFlow figcaption{font-size:14px}.vhero{max-width:480px;margin:auto}.tasteFlow .ph,.vThemes .ph{border-radius:16px}}
 </style>
-<link rel="stylesheet" href="dripwise/case.css"></head>
+<link rel="stylesheet" href="dripwise/case.css?v=1271f11"></head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
 
@@ -592,29 +614,35 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
     <div class="head2 rv">
       <div>
         <p class="kicker"><b>02</b>Решение</p>
-<h2 class="h" id="h-sol">От порции до следующей заварки</h2>
+<h2 class="h" id="h-sol">Что скрывает общее время</h2>
       </div>
-<p class="copy">Основной сценарий я построил вокруг V60. Пока чайник в руке, важны две вещи — до какой цифры лить и когда остановиться. Разбор вкуса и сравнение с прошлыми чашками я оставил на потом.</p>
+<p class="copy">Допустим, вчера кофе получился удачным. Сегодня ты повторил рецепт и уложился в то же время, но вкус изменился. С чего начать проверку?</p>
     </div>
 <div class="brewDemo">
 <img src="dripwise/pour.webp" alt="Техника пролива в воронке V60" loading="lazy">
-<div><h3>Сколько воды нужно для чашки?</h3>
-<p>В первом макете на 15 г кофе приходилось 250 г воды. Часть воды остаётся в кофе, и в чашке получается около 220 мл. Поэтому в текущей версии я начинаю с 17 г кофе и 284 г воды.</p>
-<label for="dose">Кофе <output id="grams" for="dose">17 г</output></label>
-<input id="dose" type="range" min="10" max="30" value="17" step="1">
-<div class="brewValues" aria-live="polite"><div>Вода<b id="water">284 г</b></div><div>В чашке<b id="cup">≈ 250 мл</b></div></div>
-<small>Измени порцию, чтобы пересчитать рецепт. В расчёте каждый грамм кофе удерживает примерно 2 мл воды.</small></div></div>
+<div class="comparison" data-mode="split">
+<h3>Две чашки за одно и то же время</h3>
+<p>Я разделил время на три этапа. Теперь видно, когда человек закончил лить воду и сколько она шла через кофе.</p>
+<div class="switchBrew" role="group" aria-label="Сравнить время заварок"><button type="button" aria-pressed="false" data-view="total">Всего</button><button type="button" aria-pressed="true" data-view="split">По этапам</button></div>
+<div class="brewKey" aria-hidden="true"><span>Смачивание</span><span>Пролив</span><span>Стекание</span></div>
+<div class="brewName">Вчера <b>2:54</b></div>
+<div class="brewBar" role="img" aria-label="Смачивание 30 секунд, пролив 1 минута 20 секунд, стекание 1 минута 4 секунды"><span style="--seconds:30">0:30</span><span style="--seconds:80">1:20</span><span style="--seconds:64">1:04</span></div>
+<div class="brewName">Сегодня <b>2:54</b></div>
+<div class="brewBar" role="img" aria-label="Смачивание 30 секунд, пролив 1 минута, стекание 1 минута 24 секунды"><span style="--seconds:30">0:30</span><span style="--seconds:60">1:00</span><span style="--seconds:84">1:24</span></div>
+<p class="takeaway" aria-live="polite"><span class="splitNote">Сегодня пролив закончился на 20 секунд раньше, а стекание заняло на 20 секунд больше. Я бы сначала повторил вчерашний темп пролива, оставив помол прежним.</span><span class="totalNote">Обе заварки заняли 2 минуты 54 секунды. По одной этой цифре нельзя понять, удалось ли повторить вчерашний пролив.</span></p>
+<small>Учебный пример · V60 · 17 г кофе · 284 г воды</small>
+</div></div>
 <div class="block sub"><div><p class="kicker"><b>2.1</b>Таймер V60</p><h3>Что видно на весах</h3></div>
-<p class="copy">В первой версии было два отдельных пролива после смачивания. Я объединил их в один и вывел общий вес воды. Теперь не приходится складывать порции в уме. Ниже пример для мытого кофе с 30 секундами на смачивание, без поправок на помол и прошлые чашки.</p></div>
+<p class="copy">В первой версии было два отдельных пролива после смачивания. Я объединил их в один и вывел общий вес воды. Теперь не приходится складывать порции в уме. Вот как выглядит таймер для первой чашки из примера.</p></div>
 <div class="recipe">
-<div class="recipeHead"><span>Время заваривания</span><strong id="finish"></strong></div>
-<div class="ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="recipeHead"><span>Время заваривания</span><strong id="finish">2:44–3:04</strong></div>
+<div class="ribbon" style="grid-template-columns:30fr 80fr 64fr" aria-hidden="true"><i></i><i></i><i></i></div>
 <ol class="pourSteps">
-<li><b>Смачивание</b><strong id="wet"></strong><span>0:00 – 0:30</span><p>Равномерно смочи кофе и дай ему раскрыться.</p></li>
-<li><b>Основной пролив</b><strong id="target"></strong><span id="pourTime"></span><p>Лей воду по кругу. Первая порция уже входит в общий вес.</p></li>
-<li><b>Стекание</b><strong id="drain"></strong><span id="drainTime"></span><p>Больше не добавляй воду. Когда капли станут редкими, сними воронку.</p></li></ol></div>
+<li><b>Смачивание</b><strong id="wet">До 45 г</strong><span>0:00 – 0:30</span><p>Равномерно смочи кофе и дай ему раскрыться.</p></li>
+<li><b>Основной пролив</b><strong id="target">До 284 г</strong><span id="pourTime">0:30 – 1:50</span><p>Лей воду по кругу. Первая порция уже входит в общий вес.</p></li>
+<li><b>Стекание</b><strong id="drain">≈ 1:04</strong><span id="drainTime">с 1:50</span><p>Больше не добавляй воду. Когда капли станут редкими, сними воронку.</p></li></ol></div>
 <div class="block sub"><div><p class="kicker"><b>2.2</b>История помола</p><h3>Журнал помогает ещё до старта таймера</h3></div>
-<div class="copy"><p>У двух чашек может совпасть общее время, хотя в одной человек медленнее лил воду, а в другой она дольше проходила через кофе. Поэтому в версии 0.9.4 я разделил эти два отрезка.</p><p>До трёх сопоставимых заварок таймер опирается на базовый расчёт. Затем он учитывает до пяти удачных чашек с оценкой от четырёх звёзд. Сравниваются зерно, порция, воронка, фильтр и настройки кофемолки. Для пролива и стекания отдельно берётся медиана.</p></div></div><div class="walk" data-start="5"><div class="walkTop"><h3>От зерна до чашки</h3><div class="seg"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div></div><div class="shots"><button type="button" aria-label="Увеличить — Главная"><img width="390" height="900" decoding="async" src="dripwise/094/5.png" alt="Главная"><span>Главная</span></button><button type="button" aria-label="Увеличить — Рецепт V60"><img width="390" height="900" decoding="async" src="dripwise/094/6.png" alt="Рецепт V60"><span>Рецепт V60</span></button><button type="button" aria-label="Увеличить — Смачивание"><img width="390" height="900" decoding="async" src="dripwise/094/7.png" alt="Смачивание"><span>Смачивание</span></button><button type="button" aria-label="Увеличить — Готовая чашка"><img width="390" height="900" decoding="async" src="dripwise/094/8.png" alt="Готовая чашка"><span>Готовая чашка</span></button><button type="button" aria-label="Увеличить — Журнал"><img width="390" height="900" decoding="async" src="dripwise/094/9.png" alt="Журнал"><span>Журнал</span></button></div></div>
+<div class="copy"><p>Для следующей заварки я беру из журнала только похожие чашки. Если сменить зерно или фильтр, прежнее время стекания может сбить с толку.</p><p>До трёх сопоставимых заварок таймер опирается на базовый расчёт. Затем он учитывает до пяти удачных чашек с оценкой от четырёх звёзд. Сравниваются зерно, порция, воронка, фильтр и настройки кофемолки. Для пролива и стекания отдельно берётся медиана.</p></div></div><div class="walk" data-start="5"><div class="walkTop"><h3>От зерна до чашки</h3><div class="seg"><button type="button" aria-pressed="true">Телефон</button><button type="button" aria-pressed="false">Компьютер</button></div></div><div class="shots"><button type="button" aria-label="Увеличить — Главная"><img width="390" height="900" decoding="async" src="dripwise/094/5.png" alt="Главная"><span>Главная</span></button><button type="button" aria-label="Увеличить — Рецепт V60"><img width="390" height="900" decoding="async" src="dripwise/094/6.png" alt="Рецепт V60"><span>Рецепт V60</span></button><button type="button" aria-label="Увеличить — Смачивание"><img width="390" height="900" decoding="async" src="dripwise/094/7.png" alt="Смачивание"><span>Смачивание</span></button><button type="button" aria-label="Увеличить — Готовая чашка"><img width="390" height="900" decoding="async" src="dripwise/094/8.png" alt="Готовая чашка"><span>Готовая чашка</span></button><button type="button" aria-label="Увеличить — Журнал"><img width="390" height="900" decoding="async" src="dripwise/094/9.png" alt="Журнал"><span>Журнал</span></button></div></div>
 
   </div>
 </section>
@@ -901,23 +929,15 @@ h3{font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.5vw,32px);lin
 
 <script>
 (()=>{
- const byId=id=>document.getElementById(id),dose=byId('dose')
- const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
- function update(){
-  const g=Number(dose.value),water=Math.ceil(g*250/15),total=30+Math.round((water-Math.round(g*40/15))/3)+60+(g-15)*2
-  byId('grams').textContent=g+' г'
-  byId('water').textContent=water+' г'
-  byId('cup').textContent='≈ '+(water-2*g)+' мл'
-  byId('wet').textContent='До '+Math.round(g*40/15)+' г'
-  byId('target').textContent='До '+water+' г'
-  const drain=60+(g-15)*2, stop=total-drain
-  byId('pourTime').textContent='0:30 – '+time(stop)
-  byId('drainTime').textContent='с '+time(stop)
-  byId('drain').textContent='≈ '+time(drain)
-  document.querySelector('.ribbon').style.gridTemplateColumns='30fr '+(stop-30)+'fr '+drain+'fr'
-  byId('finish').textContent=time(total-10)+'–'+time(total+10)
- }
- dose.addEventListener('input',update);update()
+ const demo=document.querySelector('.comparison')
+ const buttons=demo.querySelectorAll('button')
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+   const split=button.dataset.view==='split'
+   demo.dataset.mode=button.dataset.view
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)))
+   demo.querySelectorAll('.brewBar').forEach(bar=>bar.setAttribute('aria-hidden',String(!split)))
+
+ }))
 })()
 </script><script>
 (function(){
@@ -997,5 +1017,5 @@ cc=new Int16Array([-528,-729,-528,-686,-502,-748,-502,-708,-476,-716,-476,-677,-
 })();
 </script>
 <dialog id="zoom"><button type="button" aria-label="Закрыть">×</button><img alt=""></dialog>
-<script src="dripwise/case.js"></script></body>
+<script src="dripwise/case.js?v=1271f11"></script></body>
 </html>
