@@ -19,7 +19,7 @@
    shots.classList.toggle('desktop',!!mode)
    shots.querySelectorAll('img').forEach((img,i)=>{
     img.width=mode?1280:390
-    img.src='dripwise/094/'+(Number(w.dataset.start)+15*mode+i)+'.png'
+    img.src='dripwise/094/'+(Number(w.dataset.start)+15*mode+i)+'.png?v=clean094'
    })
   })
   shots.querySelectorAll('button').forEach(b=>b.onclick=()=>{
