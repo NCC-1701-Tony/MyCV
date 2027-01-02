@@ -374,7 +374,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
       <div>
         <h1>Антон Данилов</h1>
         <p class="role">Продуктовый дизайнер</p>
-        <p class="lead">4+ года в продуктовом дизайне, до этого 4 года в графическом дизайне, фотографии и коммуникациях. Веду AI-сервисы Сбера от исследования до роста метрик, в стартапе MyWay как Lead Designer отвечаю за дизайн-направление. Последний запуск: калькулятор вузов GigaChat, 128+ тыс. пользователей и победа в Customer Force Awards.</p>
+        <p class="lead">4+ года в продуктовом дизайне, до этого 4 года в графическом дизайне, фотографии и коммуникациях. Вёл AI-сервисы Сбера от исследования до роста метрик, в стартапе MyWay как Lead Designer отвечаю за дизайн-направление. Последний запуск: калькулятор вузов GigaChat, 128+ тыс. пользователей и победа в Customer Force Awards.</p>
         <div class="hero-actions">
         <a class="btn-hero" href="portfolio.html">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
@@ -427,7 +427,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
       </ul>
     </div>
 
-    <div class="career" role="img" aria-label="Карьера с 2018 года: графический и коммуникационный дизайн 2018–2022, Минпромторг 2022–2023, Сбер с декабря 2023 по настоящее время, параллельно проект MyWay с 2024 года">
+    <div class="career" role="img" aria-label="Карьера с 2018 года: графический и коммуникационный дизайн 2018–2022, Минпромторг 2022–2023, Сбер с декабря 2023 по декабрь 2026 года, параллельно проект MyWay с 2024 года">
       <h2>8 лет в дизайне</h2>
       <div class="track">
         <div class="seg a"><span class="full">Графический и коммуникационный дизайн</span><span class="short">Графдизайн</span></div>
@@ -445,7 +445,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
     <h2 class="section-title">Опыт</h2>
 
     <article class="job">
-      <div class="when"><b>дек 2023 – сейчас</b><span data-since="2023-12">2 г. 10 мес.</span></div>
+      <div class="when"><b>дек 2023 – дек 2026</b><span>3 года</span></div>
       <div>
         <h3>Сбер, IT</h3>
         <p class="pos">Продуктовый дизайнер, сегмент «Дети, родители, молодёжь»</p>
@@ -478,7 +478,7 @@ main{padding:clamp(44px,6vw,80px) 0 0}
 
         <section class="case" aria-labelledby="case-school">
           <h4 id="case-school">Школьные сервисы для ИИ-школ</h4>
-          <p>Проектирую пространство WebView в приложениях СберKids и СБОЛ: единую точку входа в цифровые сервисы ИИ-школы. Внутри: проходы, меню буфета, ачивки за школьные активности, интересные факты и геймификация. Веду полный цикл: исследую потребности школ и учеников, проектирую структуру и сценарии, готовлю макеты к передаче в разработку. Первая версия вышла 1 сентября 2026 в закрытый тест, расширенный функционал к ноябрьскому релизу уже спроектирован.</p>
+          <p>Спроектировал пространство WebView в приложениях СберKids и СБОЛ: единую точку входа в цифровые сервисы ИИ-школы. Внутри: проходы, меню буфета, ачивки за школьные активности, интересные факты и геймификация. Исследовал потребности школ и учеников, проектировал структуру и сценарии, готовил макеты к передаче в разработку. Первая версия вышла 1 сентября 2026 в закрытый тест, расширенный функционал к ноябрьскому релизу уже спроектирован.</p>
           <div class="rollout" aria-label="Запуск">
             <div><small>С 1 сентября 2026</small><b>10 школ</b><span>закрытый тест</span></div>
             <div><small>Q2 2027, цель программы</small><b>10 000 школ</b><span>по всей России</span></div>
@@ -610,17 +610,6 @@ main{padding:clamp(44px,6vw,80px) 0 0}
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
 </a>
 <script>
-/* Стаж «с даты по сейчас» пересчитывается при открытии, в разметке остаётся запасной текст */
-(function(){
-  var now=new Date();
-  document.querySelectorAll('[data-since]').forEach(function(el){
-    var p=el.getAttribute('data-since').split('-');
-    var m=(now.getFullYear()*12+now.getMonth()+1)-(+p[0]*12+ +p[1]);
-    if(m<1) return;
-    var y=Math.floor(m/12), r=m%12;
-    el.textContent=(y?y+'\u00a0г.':'')+(y&&r?' ':'')+(r?r+'\u00a0мес.':'');
-  });
-})();
 /* Прячем плавающую кнопку, пока видна шапка со своей кнопкой «Портфолио» */
 (function(){
   var btn=document.querySelector('.float'), top=document.querySelector('.hero');
